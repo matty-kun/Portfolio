@@ -1,7 +1,3 @@
-export const config = {
-  runtime: 'nodejs',
-};
-
 const PROJECT_ID = process.env.VERCEL_PROJECT_ID || 'prj_4UA0XllIBMtVHuxbayaIRZyEbSK1';
 const TEAM_ID = process.env.VERCEL_TEAM_ID || 'team_UjCLtGxdPVZysbkqoaYwaFNh';
 
@@ -74,13 +70,7 @@ function jsonResponse(payload: VisitorsPayload, maxAge = 300) {
   });
 }
 
-export default async function handler(req: Request) {
-  if (req.method !== 'GET') {
-    return new Response(JSON.stringify({ error: 'Method not allowed' }), {
-      status: 405,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  }
+export async function GET() {
 
   const token = process.env.VERCEL_ACCESS_TOKEN || process.env.VERCEL_API_TOKEN;
   if (!token) {
