@@ -1,3 +1,5 @@
+import {Sticker} from './Sticker'
+import {GithubActivity} from './GithubActivity'
 import type { Resume } from '../domain/entities/Resume'
 import { useState, type RefObject } from 'react'
 import { getSocialIcon } from '../utils/icons'
@@ -16,7 +18,7 @@ interface Props {
 }
 
 function Tags({items}:{items:string[]}){
-  return <div className="tags">{items.map(item=><span key={item}>{item}</span>)}</div>
+  return <div className="tags">{items.map(item=><span key={item}><small>{item.slice(0,2).toUpperCase()}</small>{item}</span>)}</div>
 }
 
 export function HomePage({resumeData:data,expandedProjects,onToggleProject,onNavigate,onSelectCert,galleryRef,scrollGallery,setIsProjectModalOpen}:Props){
@@ -29,22 +31,22 @@ export function HomePage({resumeData:data,expandedProjects,onToggleProject,onNav
       <h2>Experience</h2>
       <div className="inset">
         <div className="org">
-          <b className="tile">F</b>
-          <div><a href="https://farepayph.vercel.app/">FarePay ↗</a><strong>Founder &amp; Software Engineer</strong>
-            <time>Oct 2024 – Present · Midsayap, Cotabato</time></div>
+          <b className="tile alpha">A</b>
+          <div><a href={data.linkedin}>Alphaexplora Information Technology Services</a>
+            <strong>Intern</strong><time>Event management &middot; Backend development</time>
+          </div>
         </div>
         <ul>
-          <li>Built a fare calculator for local commuters and drivers using Midsayap’s Ordinance No. 536. It accounts for the route, baggage, and number of passengers.</li>
-          <li>Added offline support so commuters can check a fare on their phones even when mobile data drops out.</li>
-          <li>Connected MapTiler and OpenRouteService for route calculations, with TomTom as a fallback.</li>
+          <li>Reviewed the backend of an event management platform, tested existing features, and fixed issues in the application logic.</li>
+          <li>Worked on the database design for a microservice that handles tickets and bookings.</li>
         </ul>
-        <Tags items={['Next.js','React','TypeScript','Tailwind CSS','Firebase','MapTiler','OpenRouteService','TomTom']}/>
+        <Tags items={['Express','Backend development','Database design','Microservices','Quality assurance']}/>
       </div>
     </section>
     <section id="Work">
       <h2>Work</h2>
       <div className="inset">
-        <div className="folder">🗂️ <em>Projects</em></div>
+        <div className="folder"><Sticker kind="folder"/> <em>Projects</em></div>
         {data.projects.map((p,i)=><div key={p.title}>
           <div className="workline">
             <button aria-expanded={expandedProjects.has(i)} onClick={()=>onToggleProject(i)}><strong>{p.title}</strong><span>{p.shortDescription}</span><small>{expandedProjects.has(i)?'−':'↗'}</small></button>
@@ -60,7 +62,7 @@ export function HomePage({resumeData:data,expandedProjects,onToggleProject,onNav
     <section id="Education">
       <h2>Education</h2>
       <div className="inset">
-        <div className="org"><b className="tile school">ND</b>
+        <div className="org"><img src="/ndmc.jpg" alt="NDMC seal" width="40" height="40" className="seal"/>
         <div><strong>{school?.company}</strong>{school?.role}<time>{school?.year} · Midsayap, Philippines</time></div></div>
         <h3>Relevant coursework</h3>
         <Tags items={['Computer Architecture','Automata','Computer Networks','Advanced Databases','Systems Integration','Graphics and Visualization']}/>
@@ -77,16 +79,21 @@ export function HomePage({resumeData:data,expandedProjects,onToggleProject,onNav
       <h2>Stack</h2>
       {data.skillCategories.map((c,i)=><div key={c.title} className="stackline"><strong><code>0{i+1}</code> {c.title}</strong><Tags items={c.skills}/></div>)}
     </section>
-    <section id="Contact" className="inset">
+    <section id="Contact"><div className="mascots">
       <img className="face" src={image.isHoveredProfile?image.avatarUrl:portrait} alt={data.name} onClick={image.handleProfileClick} onMouseEnter={image.handleMouseEnter} onMouseLeave={image.handleMouseLeave}/>
-      <h2>Good {hour<12?'morning':hour<18?'afternoon':'evening'}!</h2>
-      <ul><li>I’m Matt, a computer science student at Notre Dame of Midsayap College.</li><li>I lead CODAX Community and build web and mobile apps for people in my community.</li></ul>
+      <span className="star" aria-hidden="true">&#9733;</span></div>
+      <h2>Good {hour<12?'morning':hour<18?'afternoon':'evening'} !</h2>
+      <ul>
+        <li><strong>I&rsquo;m Matt, a computer science student</strong> <Sticker kind="window"/> at Notre Dame of Midsayap College. I build web and mobile apps for my community.</li>
+        <li><strong>I lead CODAX Community</strong> <Sticker kind="book"/> where students explore tech careers and learn from other developers.</li>
+        <li><strong>I&rsquo;m working on FarePay</strong> <Sticker kind="plane"/> to help commuters in Midsayap check their fares, even without mobile data.</li>
+      </ul>
       <button className="more" onClick={()=>setIsProjectModalOpen(true)}>Start a project ↗</button> <a className="more" href="https://cal.com/matthewvargas">Schedule a call ↗</a>
     </section>
     <section id="Activity">
-      <h2>Activity</h2>
+      <h2>Activity</h2><GithubActivity profile={data.github}/>
       <div className="inset">
-        <a href={data.github}>GitHub activity ↗</a>
+        
         <div className="gallery-wrapper">
           <button className="gallery-arrow left" onClick={()=>scrollGallery('left')} aria-label="Previous photos">←</button>
           <div className="gallery-container" ref={galleryRef}>{data.gallery?.map((src,i)=><img key={src} className="gallery-img" loading="lazy" src={src} alt={'Gallery '+(i+1)}/>)}</div>

@@ -1416,3 +1416,52 @@ main.resume-container {
   .stackline .tags {margin-top:8px}
 }
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+
+.bar {background:color-mix(in srgb,var(--bg-primary) 42%,transparent);backdrop-filter:blur(18px) saturate(145%)}
+.bar .monogram svg {width:23px;height:23px;filter:drop-shadow(2px 1px 1px #2072c4)}
+.bar .source {width:auto;min-width:39px;display:flex;justify-content:center;gap:6px;padding:0 10px;font:11px var(--mono)}
+.sticker {width:1.2em;height:1.2em;vertical-align:middle;display:inline-block;filter:drop-shadow(0 1px 2px #0005)}
+.identity .peace {width:21px;height:21px}
+.identity .earth {width:16px;height:16px}
+.folder .sticker {width:34px;height:34px}
+.folder em {background:var(--rule)}
+.tile.alpha {background:linear-gradient(145deg,#17334c,#12728a);font:italic bold 26px/40px Georgia}
+.seal {border-radius:50%;object-fit:cover}
+.org strong {font-weight:500}
+.org a {font-weight:600}
+.folio .tags span:before {display:none!important}
+.tags small {font:10px var(--mono);padding:2px;background:var(--rule);margin-right:6px;border-radius:3px}
+.stackline>strong {color:var(--text-secondary);font:12px var(--mono)}
+#Contact {padding-bottom:22px}
+.mascots {display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 25px}
+.face {position:relative;top:5px;border-radius:50%;width:52px;height:52px}
+.star {color:#ffdc76;font-size:60px;position:relative;top:3px;line-height:1;text-shadow:0 2px #b37c36}
+.star:after {content:'•‿•';position:absolute;inset:24px 0 auto;text-align:center;font:12px Arial;color:#493510}
+.folio #Contact h2 {background:var(--panel);font:italic 500 25px/32px var(--serif);padding:0 22px;border-block:1px dashed var(--rule)}
+#Contact ul {margin:14px 24px 20px 44px;font-size:16px;line-height:32px}
+#Contact li+li {margin-top:10px}
+#Contact strong {color:var(--text-primary);font-weight:500}
+#Contact .sticker {width:34px;height:30px;margin:0 4px}
+#Contact button.more {margin-left:24px}
+.gh-title,.gh-title a {display:flex;align-items:center;gap:6px;font-weight:600}
+.gh-title svg,.wrap svg {width:16px;height:16px}
+.gh-title button {color:#589bff;background:#3185ff22;border:1px solid #3185ff33;border-radius:18px;padding:3px 10px;font-size:11px}
+.metrics,.months {display:flex;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#585860 transparent}
+.metrics {margin:8px 0 20px}
+.metrics>div {flex:1;min-width:110px;padding:6px 12px}
+.metrics>div+div {border-left:1px solid var(--rule)}
+.metrics code {margin:0;white-space:nowrap}
+.metrics strong {font-size:16px;font-weight:500}
+.months {gap:10px;padding:0 4px 9px}
+.months code {text-align:center;margin:0;font-size:11px}
+.days {display:grid;grid-template-rows:repeat(7,16px);grid-auto-flow:column;gap:2px}
+.days span {display:grid;place-items:center;width:16px;height:16px;background:var(--rule);border-radius:50%;font:500 9px var(--font-main);color:white}
+.days [data-level="1"] {background:#18367c}
+.days [data-level="2"] {background:#164dd2}
+.days [data-level="3"] {background:#247afa}
+.days [data-level="4"] {background:#6bb0ff;color:#091735}
+.days span:hover {outline:1px solid #86bbff}
+.wrap {text-align:center;padding:35px;background:radial-gradient(circle at top,#124695,#090d18 80%);color:white}
+.wrap h3 {font:italic 32px var(--serif)}
+.wrap strong {display:block;font-size:60px}
+@media(max-width:767px){.intro h1{font-size:14px}.identity p{font-size:clamp(18px,5vw,24px)}}

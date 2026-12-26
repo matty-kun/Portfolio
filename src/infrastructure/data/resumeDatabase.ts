@@ -10,11 +10,21 @@ export const mockDatabase: Resume = {
   summary: "Digital craftsman, Software Engineer, Architect, problem solver, and first-principles thinker skilled in React, Next.js, TypeScript, Firebase, and Supabase. I specialize in designing clean, scalable architectures and building robust real-world applications. Lately, I am delving into mobile app development and studying deeper into software architecture and clean code principles.\n\nI am also spearheading FarePay, which is currently in the planning phase with the Local Government Unit (LGU) to establish an ordinance that supports e-governance (e-gov) initiatives for local public transportation. Additionally, I actively lead the CODAX Community, routinely join regional and national programming competitions, and love connecting and collaborating with fellow builders to craft impact-driven technology.",
   projects: [
     {
+      title: "Chesster", shortDescription: "Personal chess game analyzer",
+      repositoryLink: "https://github.com/matty-kun/Chesster---Personal-Chess-Game-Analyzer",
+      subtitle: "Chess analysis", description: "A personal project for reviewing my chess games.", bullets: []
+    },
+    {
+      title: "Word Hunt", shortDescription: "Console word game in Java",
+      repositoryLink: "https://github.com/matty-kun/Word-Hunt-Console-Based-Hangman-Game-in-Java",
+      subtitle: "Java", description: "A console game where players guess a hidden word one letter at a time.", bullets: []
+    },
+    {
       title: "FarePay",
       shortDescription: "Web App for Fair Ride Pricing",
       websiteName: "https://farepayph.vercel.app/",
       subtitle: "Project Repository: [GitHub Link]",
-      repositoryLink: "https://github.com/matty-kun/FarePay-v1",
+
       description: "Built a modern fare calculator web application designed to promote fairness and transparency for commuters and drivers in Midsayap. Based on LGU Ordinance No. 536, the tool calculates accurate fares considering routes, baggage, and passenger count, with offline and mobile support.",
       bullets: [
         "Developed using Next.js (React), TypeScript, and Tailwind CSS, implementing modular UI components and reusable hooks for better maintainability.",
@@ -77,7 +87,7 @@ export const mockDatabase: Resume = {
       shortDescription: "Web App for Student and Startups Collaboration",
       websiteName: "devlift.ph",
       subtitle: "Project Repository: [GitHub Link]",
-      repositoryLink: "https://github.com/matty-kun",
+      repositoryLink: "https://github.com/matty-kun/DevLift",
       description: "Designed and built a React + Supabase platform prototype aimed at connecting students with real-world tech projects and mentors from startups. Focused on hands-on learning, collaboration, and career readiness.",
       bullets: [
         "Developed a responsive React/TypeScript interface with reusable components and custom state management.",

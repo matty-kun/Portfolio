@@ -1,3 +1,4 @@
+import {Sticker} from './components/Sticker'
 import { Masthead } from './components/Masthead';
 import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
@@ -151,11 +152,11 @@ function App() {
         <Masthead theme={theme} toggleTheme={toggleTheme} home={currentPage==='home'}/>
         <header className="intro">
           <div className="identity">
-            <p>{resumeData.name} <span>&#9996;&#65039;</span></p>
+            <p>{resumeData.name} <Sticker kind="peace"/></p>
             <i/>
-            <small>&#127759; &nbsp;{resumeData.location}</small>
+            <small><Sticker kind="earth"/> &nbsp;{resumeData.location}</small>
           </div>
-          <h1>I build &#128421;&#65039; software for my community.</h1>
+          <h1>I build <Sticker kind="screen"/> software for my community.</h1>
           <p>I study computer science, build tools for local commuters through FarePay, and bring developers together through CODAX.</p>
           {admin.submittedProjects.length > 0 && (
                 <button onClick={() => admin.setIsDashboardOpen(true)} className="email-me-btn" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'transparent', border: '1px dashed var(--border-color)', color: 'var(--text-primary)' }}>
