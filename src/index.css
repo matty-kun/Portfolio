@@ -324,41 +324,6 @@ a:hover {
   }
 }
 
-.project-card {
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid var(--border-color);
-  padding: 1.25rem 0;
-  border-radius: 0;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  transition: transform 0.2s ease;
-}
-
-.project-card:hover {
-  transform: translateY(-2px);
-}
-
-.project-card:hover .project-title {
-  color: var(--text-secondary);
-}
-
-.project-title {
-  font-size: 1.15rem;
-  font-weight: 600;
-  margin: 0 0 0.25rem 0;
-  color: var(--text-primary);
-}
-
-.project-short-desc {
-  font-size: 0.95rem;
-  color: var(--text-primary);
-  margin: 0 0 1rem 0;
-  flex-grow: 1;
-}
-
 .project-website-pill {
   display: inline-flex;
   align-items: center;
@@ -378,54 +343,6 @@ a:hover {
   border-color: var(--text-secondary);
   color: var(--text-primary);
   transform: translateY(-1px);
-}
-
-.project-full-details {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition: grid-template-rows 0.3s ease, opacity 0.3s ease;
-}
-
-.project-full-details.expanded {
-  grid-template-rows: 1fr;
-  opacity: 1;
-  margin-top: 1rem;
-}
-
-.project-full-details-inner {
-  overflow: hidden;
-  padding-top: 1rem;
-  border-top: 1px solid var(--border-color);
-}
-
-.project-description {
-  color: var(--text-secondary);
-  font-size: 0.95rem;
-  margin-bottom: 1rem;
-  margin-top: 0;
-}
-
-.project-bullets {
-  list-style-type: none;
-  margin: 0;
-}
-
-.project-bullets li {
-  position: relative;
-  padding-left: 1rem;
-  font-size: 0.9rem;
-  color: var(--text-secondary);
-  margin-bottom: 0.4rem;
-  line-height: 1.6;
-}
-
-.project-bullets li::before {
-  content: '•';
-  position: absolute;
-  left: 0;
-  color: var(--accent);
-  font-weight: bold;
 }
 
 .skill-category {
@@ -1301,13 +1218,13 @@ main.resume-container {
 .folio h3 {font-size:14px;margin:15px 0 8px}
 .folder {display:flex;align-items:center;font-size:28px;gap:10px;padding-left:6px}
 .folder em {font:italic 22px/28px var(--serif);background:var(--panel);padding-inline:10px}
-.workline,.workline button,.certline {display:flex;align-items:center;gap:8px}
+.workline,.work-summary,.certline {display:flex;align-items:center;gap:8px}
 .workline {min-height:44px;padding:4px 12px 4px 20px;border-radius:8px}
-.workline button {flex:1;min-width:0;text-align:left;gap:16px}
-.workline span,.workline small,.detail {color:var(--text-secondary)}
-.workline small,.certline span {margin-left:auto}
-.workline a {display:grid;place-items:center;border-radius:20px;border:1px solid var(--rule);width:38px;height:26px;color:var(--text-secondary)}
-.workline:hover,.networks a:hover,.certline:hover,.more:hover,.jump a:hover {background:var(--rule)}
+.work-summary {flex:1;min-width:0;text-align:left;gap:16px}
+.work-summary span {color:var(--text-secondary)}
+.certline span {margin-left:auto}
+.workline a {color:inherit;display:grid;place-items:center;border-radius:20px;border:1px solid var(--rule);width:38px;height:26px;color:var(--text-secondary)}
+.workline a:hover,.networks a:hover,.certline:hover,.more:hover,.jump a:hover {background:var(--rule)}
 .detail {padding:8px 20px 16px}
 .networks {display:grid;grid-template-columns:repeat(2,1fr);padding-bottom:16px}
 .networks a {display:flex;gap:10px;align-items:center;padding:13px 16px;border:1px solid var(--rule);min-width:0}
@@ -1352,9 +1269,8 @@ main.resume-container {
   .identity small {font-size:11px;text-align:right}
   .intro>p {font-size:12px;line-height:16px}
   .workline {padding:7px 0}
-  .workline button {display:block}
+  .work-summary {display:block}
   .workline span {display:block;font-size:12px}
-  .workline small {display:none}
   .networks a {padding:10px 6px;gap:5px}
   .networks i {width:24px;height:24px}
   .networks code {font-size:10px}
@@ -1427,12 +1343,80 @@ main.resume-container {
 .dated-project>div {min-width:0;flex:1}
 .dated-project .workline {padding-left:0}
 .dated-project .workline strong {font-weight:600}
-.dated-project .project-card {margin-bottom:12px}
 .timeline-years {margin-bottom:20px}
 @media(max-width:640px){
   .stackline {display:block}
   .dated-project {gap:6px}
   .dated-project>time {font-size:10px;width:40px;margin:8px 0}
   .dated-project .workline {flex-wrap:wrap;gap:4px}
-  .dated-project .workline button {min-width:110px}
+  .dated-project .work-summary {min-width:110px}
 }
+
+/* Floating navigation */
+nav.bar {padding:0 6px;background:none;border:none;box-shadow:none;backdrop-filter:none}
+nav.bar a.monogram {mask:none;background:#111318;border-radius:13px;width:46px;height:46px;flex:none}
+.shortcuts {display:flex;margin-right:auto;gap:6px}
+.bar .shortcuts a:nth-child(n) {display:flex;width:auto;color:#eee;font:500 13px var(--font-main);gap:2px;background:none;box-shadow:none;border:0}
+.shortcuts :is(span,i),.signature div>a,.signature div>span {
+  display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 12px;
+  background:linear-gradient(#292a2e,#18191c);border:1px solid #ffffff17;border-radius:22px;
+  box-shadow:inset 0 1px #ffffff0d,0 2px 4px #0003;color:#ededee
+}
+.shortcuts i {width:30px;padding:0;font:16px system-ui;border-radius:9px}
+@media(max-width:640px){.shortcuts span{display:none}.bar .source{padding:0 5px}nav.bar,.shortcuts{gap:4px}nav.bar a.monogram{width:34px;height:34px}}
+@media(max-width:360px){nav.bar{margin-inline:0;padding:0}}
+.folio #Experience .tags span {border-radius:99px;background:var(--panel);font-size:13px}
+.badges {display:flex;gap:10px;margin:16px 22px}
+.badges a {position:relative;transition:transform .2s}
+.badges a:hover {transform:translateY(-4px)}
+.badges small {position:absolute;bottom:0;right:0;background:#dedfea;color:#191b21;border-radius:15px;padding:1px 5px;font:11px var(--mono)}
+.credentials {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--rule);margin-top:12px}
+.credentials button {display:flex;align-items:center;gap:12px;padding:18px;text-align:left;color:var(--text-secondary);background:var(--bg-primary);border:0}
+.credentials button:hover {background:var(--panel)}
+.credentials span {flex:none;border:1px dashed var(--rule);border-radius:9px;padding:4px}
+.credentials svg {display:block;width:32px;height:32px;border-radius:6px;overflow:hidden}
+.credentials div {min-width:0;flex:1}
+.credentials :is(b,small) {display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.credentials b {font:500 14px var(--font-main);color:var(--text-primary)}
+.credentials small {font:11px var(--mono);margin-top:5px}
+#Certificates .more {display:flex;width:100%;justify-content:center;padding:11px;margin:0;border-radius:0}
+@media(max-width:580px){.credentials{grid-template-columns:100%}}
+
+#Bookshelf {overflow-x:auto;scrollbar-width:thin;border:0;padding:40px 0 16px}
+#Bookshelf>div {position:relative;display:flex;width:max-content;margin:auto;align-items:end;box-shadow:0 9px 10px -7px #0009}
+#Bookshelf button {display:grid;place-content:center;justify-items:center;width:44px;padding:0;overflow:hidden;
+  border:none;border-radius:4px 4px 2px 2px;transition:width .32s,transform .32s;
+  background-image:linear-gradient(90deg,#0007,transparent 6%,#fff3 12%,transparent 25%,#0001 85%,#0006),repeating-linear-gradient(#00000008 0 1px,transparent 1px 3px);
+  box-shadow:inset 0 2px #fff4,inset 0 -3px #0003}
+#Bookshelf button:nth-child(3n) {width:37px;font-family:Georgia,serif}
+#Bookshelf button:nth-child(even) {text-transform:uppercase;letter-spacing:.04em}
+#Bookshelf button:last-child {font-family:Georgia,serif;width:56px;border-block:8px double #cda956}
+#Bookshelf b {writing-mode:vertical-rl;font-size:15px;line-height:1.03;max-height:178px}
+#Bookshelf small {display:none}
+#Bookshelf button:hover {transform:translateY(-9px)}
+#Bookshelf button[aria-pressed=true] {width:148px;padding:12px;transform:translateY(-8px)}
+#Bookshelf [aria-pressed=true] b {writing-mode:horizontal-tb;font-size:21px;letter-spacing:0}
+#Bookshelf [aria-pressed=true] small {display:block;margin-top:18px;font:12px var(--font-main)}
+@media(prefers-reduced-motion:reduce){#Bookshelf button{transition:none}}
+
+.metrics,#Visitors figcaption,#Visitors figure div {display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.metrics,#Visitors figure,.signature {color:var(--text-secondary);font:12px/1.5 var(--mono)}
+.metrics,#Visitors figure {margin:20px}
+.metrics b {display:block;font:500 26px var(--font-main);color:var(--text-primary)}
+#Visitors figure {padding:15px;border-radius:14px;background:var(--panel);border:1px solid var(--rule)}
+#Visitors svg {display:block;width:100%;margin:14px 0 6px}
+.signature {text-align:center;padding-top:72px}
+.signature blockquote {font:italic 26px var(--serif);color:var(--text-primary);margin:0 0 8px}
+.signature cite {font-style:normal;letter-spacing:.16em;text-transform:uppercase;font-size:10px}
+.signature p {margin:36px 0 18px}
+.signature>div {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;margin-top:9px}
+.signature div>a,.signature div>span {height:34px;gap:12px}
+.signature a:hover {filter:brightness(1.35)}
+.signature span a {color:inherit;display:flex}
+.signature svg {width:16px;height:16px}
+.signature time {display:block;text-align:right;margin:40px 22px 0;font-size:11px}
+.signature .horizon {height:clamp(110px,23vw,175px);overflow:hidden;align-items:start;padding-top:35px}
+.horizon i {display:block;width:115%;flex:none;aspect-ratio:1;border-radius:50%;box-shadow:0 -3px 28px #2464e460;
+ background:radial-gradient(circle,#071023 1.6px,transparent 1.8px) 0 0/5px 5px,radial-gradient(circle at center,#060913 46%,#132e68 62%,#4185fc 69%,#d1edff 71%);
+ mask-image:linear-gradient(black,transparent 20%)}
+html, body {cursor:auto}

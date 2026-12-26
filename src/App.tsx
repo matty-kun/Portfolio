@@ -1,3 +1,4 @@
+import { Signature } from './components/Details'
 import {Sticker} from './components/Sticker'
 import { Masthead } from './components/Masthead';
 import { useEffect, useState } from 'react';
@@ -38,7 +39,6 @@ function App() {
 
   const [resumeData, setResumeData] = useState<Resume | null>(null);
   const [loading, setLoading] = useState(true);
-  const [expandedProjects, setExpandedProjects] = useState<Set<number>>(new Set());
   const [selectedCertIndex, setSelectedCertIndex] = useState(0);
   const [currentPage, setCurrentPage] = useState<'home' | 'projects' | 'certificates' | 'admin'>(() => {
     if (window.location.pathname.includes('projects')) return 'projects';
@@ -110,14 +110,6 @@ function App() {
     });
   };
 
-  const toggleProject = (index: number) => {
-    setExpandedProjects(prev => {
-      const next = new Set(prev);
-      next.has(index) ? next.delete(index) : next.add(index);
-      return next;
-    });
-  };
-
   const selectCertificate = (index: number) => {
     setSelectedCertIndex(index);
   };
@@ -173,15 +165,11 @@ function App() {
         ) : currentPage === 'projects' ? (
           <ProjectsPage
             projects={resumeData.projects}
-            expandedProjects={expandedProjects}
-            onToggle={toggleProject}
             onBack={() => navigateTo('home')}
           />
         ) : (
           <HomePage
             resumeData={resumeData}
-            expandedProjects={expandedProjects}
-            onToggleProject={toggleProject}
             onNavigate={navigateTo}
             onSelectCert={selectCertificate}
             galleryRef={galleryRef}
@@ -192,11 +180,7 @@ function App() {
           />
         )}
 
-        <footer style={{ marginTop: '4rem', padding: '2rem 0', borderTop: '1px solid var(--border-color)', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-          <div style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', textAlign: 'center' }}>
-            &copy; {new Date().getFullYear()} {resumeData.name}. All rights reserved.
-          </div>
-        </footer>
+        <Signature data={resumeData} home={currentPage==="home"}/>
       </main>
 
       {/* Modals */}

@@ -1,22 +1,32 @@
-import type { ReactNode } from 'react'
+import { getSocialIcon } from '../utils/icons'
 import type { Project } from '../domain/entities/Resume'
 import { Sticker } from './Sticker'
 
-export function ProjectTimeline({projects,renderProject}:{
-  projects:Project[]
-  renderProject:(project:Project,index:number)=>ReactNode
-}){
-  const entries=projects.map((project,index)=>({project,index,date:project.firstCommit??''}))
+function ProjectRow({project}: {project: Project}) {
+  const {title, shortDescription, subtitle, repositoryLink, websiteName, videoLink} = project
+  const liveUrl = websiteName && (websiteName.startsWith('http') ? websiteName : 'https://' + websiteName)
+  return <div className="workline">
+    <div className="work-summary">
+      <strong>{title}</strong>
+      <span>{shortDescription || subtitle}</span>
+    </div>
+    {repositoryLink && <a aria-label={title+' GitHub'} href={repositoryLink}>{getSocialIcon('GitHub')}</a>}
+    {liveUrl && <a aria-label={'Visit '+title} href={liveUrl}>&#8599;</a>}
+    {videoLink && <a aria-label={'Watch '+title} href={videoLink}>&#9655;</a>}
+  </div>
+}
+
+export function ProjectTimeline({projects}: {projects: Project[]}) {
+  const entries=projects.map(project=>({project,date:project.firstCommit??''}))
     .sort((a,b)=>b.date.localeCompare(a.date))
   const years=[...new Set(entries.map(entry=>entry.date.slice(0,4)))]
   return <div className="timeline-years">
-    <p className="timeline-note">By first GitHub commit</p>
     {years.map(year=><div key={year}>
       <h3 className="folder"><Sticker kind="folder"/> <em>{year||'Year unverified'}</em></h3>
-      {entries.filter(e=>e.date.slice(0,4)===year).map(({project,index,date})=>
+      {entries.filter(e=>e.date.slice(0,4)===year).map(({project,date})=>
         <div className="dated-project" key={project.title}>
           {date && <time dateTime={date} title={date}>{new Date(date).toLocaleDateString('en-GB',{month:'short',day:'2-digit',timeZone:'UTC'})}</time>}
-          <div>{renderProject(project,index)}
+          <div><ProjectRow project={project}/>
             {!date && project.documented && <p className="timeline-note">First listed in this portfolio in {project.documented}.</p>}
           </div>
         </div>)}

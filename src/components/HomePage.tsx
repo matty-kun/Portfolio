@@ -1,3 +1,4 @@
+import {Badges, Bookshelf, Visitors, Credentials} from './Details'
 import {Sticker} from './Sticker'
 import {ProjectTimeline} from './ProjectTimeline'
 import {SkillIcon} from './SkillIcon'
@@ -8,8 +9,6 @@ import { getSocialIcon } from '../utils/icons'
 
 interface Props {
   resumeData: Resume
-  expandedProjects: Set<number>
-  onToggleProject: (index:number)=>void
   onNavigate: (page:'projects'|'certificates')=>void
   onSelectCert:(index:number)=>void
   galleryRef:RefObject<HTMLDivElement|null>
@@ -21,7 +20,7 @@ function Tags({items}:{items:string[]}){
   return <div className="tags">{items.map(item=><span key={item}><SkillIcon name={item}/>{item}</span>)}</div>
 }
 
-export function HomePage({resumeData:data,expandedProjects,onToggleProject,onNavigate,onSelectCert,galleryRef,scrollGallery,setIsProjectModalOpen}:Props){
+export function HomePage({resumeData:data,onNavigate,onSelectCert,galleryRef,scrollGallery,setIsProjectModalOpen}:Props){
   const [hour]=useState(()=>new Date().getHours())
   const school=data.experience?.[0]
   const socials=[...(data.socials??[]),{platform:'Email',link:'mailto:'+data.email},{platform:'Calendar',link:'https://cal.com/matthewvargas'}]
@@ -39,21 +38,13 @@ export function HomePage({resumeData:data,expandedProjects,onToggleProject,onNav
           <li>Worked on multiple projects, including an event management platform and a human resources information system (HRIS).</li>
           <li>Reviewed backend logic and worked on the database design for ticketing and bookings in the event management platform.</li>
         </ul>
-        <Tags items={['Express','Backend development','Database design','Microservices']}/>
+        <Tags items={['Node.js','Express','Database design','Microservices']}/>
       </div>
     </section>
     <section id="Work">
       <h2>Work</h2>
       <div className="inset">
-        <ProjectTimeline projects={data.projects} renderProject={(p,i)=><div>
-          <div className="workline">
-            <button aria-expanded={expandedProjects.has(i)} onClick={()=>onToggleProject(i)}><strong>{p.title}</strong><span>{p.shortDescription}</span><small>{expandedProjects.has(i)?'−':'↗'}</small></button>
-            {p.repositoryLink && <a aria-label={p.title+' GitHub'} href={p.repositoryLink}>{getSocialIcon('GitHub')}</a>}
-            {p.websiteName && <a aria-label={'Visit '+p.title} href={p.websiteName.startsWith('http')?p.websiteName:'https://'+p.websiteName}>↗</a>}
-            {p.videoLink && <a aria-label={'Watch '+p.title} href={p.videoLink}>▷</a>}
-          </div>
-          {expandedProjects.has(i)&&<p className="detail">{p.description}</p>}
-        </div>}/>
+        <ProjectTimeline projects={data.projects}/>
         <button className="more" onClick={()=>onNavigate('projects')}>All projects →</button>
       </div>
     </section>
@@ -63,7 +54,7 @@ export function HomePage({resumeData:data,expandedProjects,onToggleProject,onNav
         <div className="org"><img src="/ndmc.jpg" alt="NDMC seal" width="40" height="40" className="seal"/>
         <div><strong>{school?.company}</strong>{school?.role}<time>{school?.year} · Midsayap, Philippines</time></div></div>
         <h3>Relevant coursework</h3>
-        <Tags items={['Computer Architecture','Automata','Computer Networks','Advanced Databases','Systems Integration','Graphics and Visualization']}/>
+        <Tags items={['Computer Architecture and Organization','Automata','Networking 2','Advanced Database Lab','Systems Integration','Graphics and Visualization','Advanced Statistics']}/>
       </div>
     </section>
     <section id="Socials">
@@ -83,13 +74,14 @@ export function HomePage({resumeData:data,expandedProjects,onToggleProject,onNav
       <h2>Good {hour<12?'morning':hour<18?'afternoon':'evening'} !</h2>
       <ul>
         <li><strong>I&rsquo;m Matt, a computer science student</strong> <Sticker kind="window"/> at Notre Dame of Midsayap College. I build web and mobile apps for my community.</li>
-        <li><strong>I lead CODAX Community</strong> <Sticker kind="book"/> where students explore tech careers and learn from other developers.</li>
-        <li><strong>I&rsquo;m working on FarePay</strong> <Sticker kind="plane"/> to help commuters in Midsayap check their fares, even without mobile data.</li>
+        <li><strong>I share the decisions, mistakes, and lessons</strong> <Sticker kind="book"/> along the way, because the process is often more useful than a polished launch announcement.</li>
+        <li><strong>Right now, I&rsquo;m shipping small, useful software</strong> <Sticker kind="plane"/> and becoming a sharper product engineer with every release.</li>
       </ul>
       <button className="more" onClick={()=>setIsProjectModalOpen(true)}>Start a project ↗</button> <a className="more" href="https://cal.com/matthewvargas">Schedule a call ↗</a>
     </section>
     <section id="Activity">
       <h2>Activity</h2><GithubActivity profile={data.github}/>
+      <Badges/>
       <div className="inset">
 
         <div className="gallery-wrapper">
@@ -99,9 +91,8 @@ export function HomePage({resumeData:data,expandedProjects,onToggleProject,onNav
         </div>
       </div>
     </section>
-    <section id="Certificates">
-      <h2>Certificates</h2>
-      {data.extras.map((c,i)=><button key={c.title} className="certline" onClick={()=>{onSelectCert(i);onNavigate('certificates')}}>{c.title}<span>↗</span></button>)}
-    </section>
+    <Credentials items={data.extras} select={i=>{onSelectCert(i);onNavigate('certificates')}}/>
+    <Bookshelf/>
+    <Visitors/>
   </div>
 }

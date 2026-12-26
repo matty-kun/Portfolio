@@ -34,6 +34,8 @@ const paths: Record<string,string> = {
 const alias: Record<string,string> = {'Gemini CLI':'Gemini','Cursor IDE':'Cursor'}
 
 export function SkillIcon({name}:{name:string}){
+  if(name==='Database design') return <svg viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="1.7" aria-hidden><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14a8 3 0 0 0 16 0V5M4 12a8 3 0 0 0 16 0"/></svg>
+  if(name==='Microservices') return <svg viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="1.7" aria-hidden><path d="M9 2h6v6H9zM2 16h6v6H2zM16 16h6v6h-6zM12 8v4M5 16v-4h14v4"/></svg>
   const path=paths[alias[name]??name]
   if(path) return <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d={path}/></svg>
   if(name==='VS Code') return <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d="M18 1l5 2v18l-5 2L7 15l-5 4-2-2 5-5-5-5 2-2 5 4zm0 6-8 5 8 5z"/></svg>
