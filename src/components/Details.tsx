@@ -14,7 +14,7 @@ const credentials = [
 
 export function Credentials({items,select}:{items:Resume['extras'],select:(i:number)=>void}){
   const [all,setAll]=useState(false)
-  return <section id="Certificates"><h2>Certificates</h2>
+  return <section id="Certificates"><MarginNote section="Certificates"/><h2>Certificates</h2>
     <div className="credentials">{items.slice(0,all?items.length:4).map(({link,title},i)=>{
       const [name,issuer,box]=credentials[i]??[title]
       const file=Array.isArray(link)?link[0]:link
@@ -36,37 +36,65 @@ const badges=[
 export function Badges(){
   return <div className="badges">{badges.map(([name,slug,id])=>
     <a key={slug} title={name} href={'https://github.com/matty-kun?achievement='+slug+'&tab=achievements'}>
-      <img width="56" height="56" alt={name} src={'https://github.githubassets.com/assets/'+slug+'-'+id+'.png'}/>
-      {slug==='pull-shark'&&<small>×3</small>}
+      <img width="56" height="56" alt="" src={'https://github.githubassets.com/assets/'+slug+'-'+id+'.png'}/>
+      <span>{name}</span>
     </a>)}</div>
 }
 
+const notes={
+  Work:'Things I’ve built',
+  Education:'Where I study',
+  Socials:'Come say hi!',
+  Activity:'My days in code',
+  Certificates:'Milestones along the way',
+  Bookshelf:'On my bookshelf'
+}
+
+export function MarginNote({section}:{section:keyof typeof notes}){
+  return <aside className="margin-note" aria-hidden="true">{notes[section]}
+    <svg viewBox="0 0 95 58" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+      <path d="M72 4Q79 52 7 46M19 35L6 46l14 8"/>
+    </svg>
+  </aside>
+}
+
 const books=[
-  ['Atomic Habits','James Clear','#eee4cf','#815421',206],
-  ['Shoe Dog','Phil Knight','#15191d','#ff6538',230],
-  ['Never Split the Difference','Chris Voss with Tahl Raz','#ffcf20','#131313',222],
-  ['Rich Dad Poor Dad','Robert T. Kiyosaki','#573578','#ffda50',202],
-  ['The 80/20 Principle','Richard Koch','#db4330','#fff',216],
-  ['The Art of War','Sun Tzu','#761d1e','#ffe5a2',186],
-  ['12 Rules for Life','Jordan B. Peterson','#f4f0e5','#282522',239],
-  ['Be a People Person','John C. Maxwell','#174875','#fff',204],
-  ['Think Like a Programmer','V. Anton Spraul','#f0ad3d','#181818',232],
-  ['Holy Bible','King James Version','#231d1b','#edcc85',221]
+  ['Atomic Habits','James Clear','0735211299','#f7f4ea','#a5754c',250,36],
+  ['Shoe Dog','Phil Knight','1501135910','#100f10','#e8ae69',260,38],
+  ['Never Split the Difference','Chris Voss with Tahl Raz','0062407805','#ffcf20','#131313',269,40],
+  ['Rich Dad Poor Dad','Robert T. Kiyosaki','1612680194','#573578','#ffda50',246,38],
+  ['The 80/20 Principle','Richard Koch','0385491743','#06777d','#ffdc60',261,36],
+  ['The Art of War','Sun Tzu','1590302257','#211817','#f5dfbb',239,32],
+  ['12 Rules for Life','Jordan B. Peterson','0345816021','#faf9f5','#292724',279,48],
+  ['Be a People Person','John C. Maxwell','0781448433','#0c1920','#d6d9a2',251,34],
+  ['Think Like a Programmer','V. Anton Spraul','1593274246','#ffdf67','#161616',264,39],
+  ['Holy Bible','King James Version','0718091736','#fffaf1','#966215',254,45]
 ] as const
 
 export function Bookshelf(){
   const [selected,set]=useState(-1)
-  return <section id="Bookshelf" aria-label="Bookshelf"><div>
-    {books.map(([title,author,backgroundColor,color,height],i)=>
-      <button key={title} style={{backgroundColor,color,height}} aria-pressed={selected===i}
-        aria-label={title+' — '+author} onClick={e=>{
-          set(selected===i?-1:i)
-          const row=e.currentTarget.parentElement!
-          row.scrollLeft=e.currentTarget.offsetLeft-row.clientWidth/2+75
-        }}>
-        <b>{title}</b><small>{author}</small>
-      </button>)}
-  </div></section>
+  return <section id="Bookshelf" aria-label="Bookshelf">
+    <MarginNote section="Bookshelf"/>
+    <div className="shelf-scroll"><div className="volumes">
+      {books.map(([title,author,isbn,backgroundColor,color,height,width],i)=>{
+        const open=selected===i
+        return <button key={isbn} style={{height,width:open?Math.round(height*.66):width}}
+          aria-pressed={open} aria-label={title+' — '+author} title={title+' — '+author}
+          onClick={e=>{
+            set(open?-1:i)
+            const row=e.currentTarget.closest('.shelf-scroll')!
+            const before=books.slice(0,i).reduce((sum,book)=>sum+book[6]+7,0)
+            row.scrollTo({left:before+height*.33-row.clientWidth/2})
+          }}>
+          <span className="spine" style={{backgroundColor,color,width}}>
+            <b>{title}</b><small>{author}</small>
+          </span>
+          <img src={'https://images-na.ssl-images-amazon.com/images/P/'+isbn+'.01.L.jpg'}
+            referrerPolicy="no-referrer" alt={title+' — '+author} loading="lazy"/>
+        </button>
+      })}
+    </div></div>
+  </section>
 }
 
 // Vercel production chart. The rolling week includes two partial calendar days.
@@ -76,7 +104,12 @@ const daily=[0,0,1,9,3,0,1,1].map((count,i)=>({
   date:'Dec '+(19+i), count, x:i*86, y:100-count*10
 }))
 const last=daily[daily.length-1]
-const points=daily.map(({x,y})=>x+','+y)
+const curve=daily.reduce((path,point,i)=>{
+  if(!i) return 'M'+point.x+' '+point.y
+  const prev=daily[i-1]
+  const mid=(point.x+prev.x)/2
+  return path+' C'+mid+' '+prev.y+' '+mid+' '+point.y+' '+point.x+' '+point.y
+},'')
 
 export function Visitors(){
   return <section id="Visitors"><h2>Visitors</h2>
@@ -85,9 +118,8 @@ export function Visitors(){
       <figcaption>Visitors · {period}<small>Snapshot · Dec 19, 11 AM to Dec 26, 11:59 AM PHT</small></figcaption>
       <svg viewBox="-6 0 614 112" role="img" aria-label={daily.map(d=>d.date+' visitors: '+d.count).join(', ')}>
         <defs><pattern id="grain" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#448cff"/></pattern></defs>
-        <polygon points={points.join(' ')+' 602,100 0,100'} fill="url(#grain)" opacity=".6"/>
-        <polyline points={points.slice(0,-1).join(' ')} fill="none" stroke="#579aff" strokeWidth="2.5"/>
-        <polyline points={points.slice(-2).join(' ')} fill="none" stroke="#579aff" strokeWidth="2.5" strokeDasharray="5 5"/>
+        <path d={curve+" V108 H0 Z"} fill="url(#grain)" opacity=".65"/>
+        <path d={curve} fill="none" stroke="#579aff" strokeWidth="2.5"/>
         {daily.map(d=><circle key={d.date} cx={d.x} cy={d.y} r={d===last?5:3} fill="#579aff"><title>{d.date+' · '+d.count}</title></circle>)}
       </svg>
       <div>{daily.map(d=><span key={d.date}>{d.date.slice(4)}</span>)}</div>
@@ -101,7 +133,7 @@ export function Signature({data,home}:{data:Resume,home:boolean}){
     <blockquote>“Talk is cheap. Show me the code.”</blockquote>
     <cite>Linus Torvalds</cite>
     <p>Made with &lt;3 and lots of coffee. ☕</p>
-    <div>{home&&<a href="#Visitors">{views} views · {period}</a>}
+    <div>{home&&<a href="#Visitors">Visitor snapshot</a>}
       <span>{data.socials?.map(s=><a key={s.platform} aria-label={s.platform} href={s.link}>{getSocialIcon(s.platform)}</a>)}</span>
       <a href={'mailto:'+data.email}>Email me ↗</a>
     </div>

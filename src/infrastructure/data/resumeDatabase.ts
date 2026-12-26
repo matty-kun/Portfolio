@@ -56,7 +56,7 @@ export const mockDatabase: Resume = {
       ]
     },
     {
-      documented: "May 2026",
+      documented: "2026-05-20",
       title: "QualitixWeb",
       shortDescription: "Accreditation Compliance Management System",
       subtitle: "Project Repository: [GitHub Link]",

@@ -1,4 +1,4 @@
-import {Badges, Bookshelf, Visitors, Credentials} from './Details'
+import {MarginNote,Badges, Bookshelf, Visitors, Credentials} from './Details'
 import {Sticker} from './Sticker'
 import {ProjectTimeline} from './ProjectTimeline'
 import {SkillIcon} from './SkillIcon'
@@ -36,12 +36,14 @@ export function HomePage({resumeData:data,onNavigate,onSelectCert,galleryRef,scr
         </div>
         <ul>
           <li>Worked on multiple projects, including an event management platform and a human resources information system (HRIS).</li>
-          <li>Reviewed backend logic and worked on the database design for ticketing and bookings in the event management platform.</li>
+          <li>Worked on entity-relationship diagrams for the ticketing and booking microservice.</li>
+          <li>Reviewed backend logic, helped with testing, and contributed to proxy work.</li>
         </ul>
-        <Tags items={['Node.js','Express','Database design','Microservices']}/>
+        <Tags items={['Angular','Node.js','Express','Supabase','Database design','Microservices']}/>
       </div>
     </section>
     <section id="Work">
+      <MarginNote section="Work"/>
       <h2>Work</h2>
       <div className="inset">
         <ProjectTimeline projects={data.projects}/>
@@ -49,6 +51,7 @@ export function HomePage({resumeData:data,onNavigate,onSelectCert,galleryRef,scr
       </div>
     </section>
     <section id="Education">
+      <MarginNote section="Education"/>
       <h2>Education</h2>
       <div className="inset">
         <div className="org"><img src="/ndmc.jpg" alt="NDMC seal" width="40" height="40" className="seal"/>
@@ -58,6 +61,7 @@ export function HomePage({resumeData:data,onNavigate,onSelectCert,galleryRef,scr
       </div>
     </section>
     <section id="Socials">
+      <MarginNote section="Socials"/>
       <h2>Socials</h2>
       <div className="networks">{socials.map(s=><a key={s.platform} href={s.link}>
         <i>{s.platform==='Calendar'?'▦':s.platform==='Email'?'✉':getSocialIcon(s.platform)}</i>
@@ -80,6 +84,7 @@ export function HomePage({resumeData:data,onNavigate,onSelectCert,galleryRef,scr
       <button className="more" onClick={()=>setIsProjectModalOpen(true)}>Start a project ↗</button> <a className="more" href="https://cal.com/matthewvargas">Schedule a call ↗</a>
     </section>
     <section id="Activity">
+      <MarginNote section="Activity"/>
       <h2>Activity</h2><GithubActivity profile={data.github}/>
       <Badges/>
       <div className="inset">

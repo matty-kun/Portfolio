@@ -469,20 +469,6 @@ a:hover {
   margin-left: -20px;
 }
 
-.gallery-img {
-  height: 180px;
-  min-width: 240px;
-  border-radius: 0;
-  object-fit: cover;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-  transition: transform 0.3s ease;
-  border: 1px solid var(--border-color);
-}
-
-.gallery-img:hover {
-  transform: scale(1.02);
-}
-
 /* Theme Toggle Switch */
 .theme-toggle {
   position: absolute;
@@ -1369,7 +1355,7 @@ nav.bar a.monogram {mask:none;background:#111318;border-radius:13px;width:46px;h
 .badges {display:flex;gap:10px;margin:16px 22px}
 .badges a {position:relative;transition:transform .2s}
 .badges a:hover {transform:translateY(-4px)}
-.badges small {position:absolute;bottom:0;right:0;background:#dedfea;color:#191b21;border-radius:15px;padding:1px 5px;font:11px var(--mono)}
+
 .credentials {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--rule);margin-top:12px}
 .credentials button {display:flex;align-items:center;gap:12px;padding:18px;text-align:left;color:var(--text-secondary);background:var(--bg-primary);border:0}
 .credentials button:hover {background:var(--panel)}
@@ -1381,23 +1367,6 @@ nav.bar a.monogram {mask:none;background:#111318;border-radius:13px;width:46px;h
 .credentials small {font:11px var(--mono);margin-top:5px}
 #Certificates .more {display:flex;width:100%;justify-content:center;padding:11px;margin:0;border-radius:0}
 @media(max-width:580px){.credentials{grid-template-columns:100%}}
-
-#Bookshelf {overflow-x:auto;scrollbar-width:thin;border:0;padding:40px 0 16px}
-#Bookshelf>div {position:relative;display:flex;width:max-content;margin:auto;align-items:end;box-shadow:0 9px 10px -7px #0009}
-#Bookshelf button {display:grid;place-content:center;justify-items:center;width:44px;padding:0;overflow:hidden;
-  border:none;border-radius:4px 4px 2px 2px;transition:width .32s,transform .32s;
-  background-image:linear-gradient(90deg,#0007,transparent 6%,#fff3 12%,transparent 25%,#0001 85%,#0006),repeating-linear-gradient(#00000008 0 1px,transparent 1px 3px);
-  box-shadow:inset 0 2px #fff4,inset 0 -3px #0003}
-#Bookshelf button:nth-child(3n) {width:37px;font-family:Georgia,serif}
-#Bookshelf button:nth-child(even) {text-transform:uppercase;letter-spacing:.04em}
-#Bookshelf button:last-child {font-family:Georgia,serif;width:56px;border-block:8px double #cda956}
-#Bookshelf b {writing-mode:vertical-rl;font-size:15px;line-height:1.03;max-height:178px}
-#Bookshelf small {display:none}
-#Bookshelf button:hover {transform:translateY(-9px)}
-#Bookshelf button[aria-pressed=true] {width:148px;padding:12px;transform:translateY(-8px)}
-#Bookshelf [aria-pressed=true] b {writing-mode:horizontal-tb;font-size:21px;letter-spacing:0}
-#Bookshelf [aria-pressed=true] small {display:block;margin-top:18px;font:12px var(--font-main)}
-@media(prefers-reduced-motion:reduce){#Bookshelf button{transition:none}}
 
 .metrics,#Visitors figcaption,#Visitors figure div {display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .metrics,#Visitors figure,.signature {color:var(--text-secondary);font:12px/1.5 var(--mono)}
@@ -1420,3 +1389,46 @@ nav.bar a.monogram {mask:none;background:#111318;border-radius:13px;width:46px;h
  background:radial-gradient(circle,#071023 1.6px,transparent 1.8px) 0 0/5px 5px,radial-gradient(circle at center,#060913 46%,#132e68 62%,#4185fc 69%,#d1edff 71%);
  mask-image:linear-gradient(black,transparent 20%)}
 html, body {cursor:auto}
+
+.folio section {position:relative}
+.margin-note {
+  position:absolute;left:calc(100% + 32px);top:15px;width:138px;
+  font:500 25px/1.06 'Caveat',cursive;color:var(--text-secondary);
+  text-align:center;transform:rotate(6deg);pointer-events:none
+}
+.margin-note svg {display:block;width:78px;margin:4px 0 0 -8px}
+#Education .margin-note,#Activity .margin-note {transform:rotate(-5deg);top:32px}
+@media(max-width:1130px){.margin-note{display:none}}
+
+.badges {display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 22px}
+.badges a {display:grid;justify-items:center;gap:6px;text-align:center;font:12px var(--font-main)}
+@media(max-width:550px){.badges{grid-template-columns:repeat(2,1fr)}}
+.gallery-wrapper .gallery-arrow {margin:0;flex:none;border-radius:50%;width:32px;height:32px}
+.gallery-container {gap:0;scroll-snap-type:x mandatory;min-width:0}
+.gallery-img {flex:0 0 50%;width:50%;min-width:0;height:260px;object-fit:contain;padding:4px;scroll-snap-align:start;box-sizing:border-box}
+@media(max-width:640px){.gallery-img {width:100%;flex-basis:100%}}
+
+#Bookshelf {padding:42px 22px 26px}
+.shelf-scroll {overflow-x:auto;scrollbar-width:thin;border-bottom:8px solid var(--border-color);border-radius:4px}
+.volumes {display:flex;align-items:end;gap:7px;margin:auto;width:max-content;padding-top:12px}
+.volumes button {position:relative;padding:0;border:none;background:none;perspective:900px;transition:width .42s cubic-bezier(.25,.75,.2,1),transform .25s}
+.volumes button:hover {transform:translateY(-6px)}
+.volumes :is(.spine,img) {position:absolute;inset:0;height:100%;border-radius:2px;transition:transform .4s,opacity .32s;backface-visibility:hidden}
+.volumes .spine {display:flex;align-items:center;justify-content:space-between;padding:12px 0;flex-direction:column;
+  box-shadow:inset 1px 1px 1px #ffffff35,inset -3px 0 4px #0002;transform-origin:right}
+.spine b,.spine small {writing-mode:vertical-rl;text-transform:uppercase}
+.spine b {font:700 18px/.98 var(--font-main);max-height:72%;letter-spacing:.02em}
+.spine small {font:600 8px/1.1 var(--font-main);max-height:26%;text-align:end}
+.volumes button:nth-child(3n+1) b,.volumes button:nth-child(6) b {font-family:Georgia,serif;text-transform:none;font-size:20px}
+.volumes button:nth-child(3) b,.volumes button:nth-child(9) b {font-size:15px}
+.volumes button:last-child .spine {border-block:6px double #bd944b}
+.volumes img {width:100%;object-fit:fill;transform:rotateY(90deg);transform-origin:left;opacity:0;color:var(--text-primary)}
+.volumes button:nth-child(8) img {object-fit:cover;object-position:center}
+.volumes [aria-pressed=true] img {transform:rotateY(0);opacity:1}
+.volumes [aria-pressed=true] .spine {transform:rotateY(-90deg);opacity:0}
+@media(prefers-reduced-motion:reduce){.volumes button,.volumes :is(img,.spine){transition:none}}
+#Visitors .metrics {gap:0;border:1px solid var(--rule);border-radius:14px;background:var(--panel)}
+.metrics span {flex:1;padding:14px 3%;border-right:1px solid var(--rule)}
+.metrics span:last-child {border:0}
+#Visitors figure {background:linear-gradient(var(--panel),var(--bg-primary))}
+@media(max-width:500px){#Visitors .metrics{font-size:10px;margin:12px}.metrics span{padding:10px 2%}}
