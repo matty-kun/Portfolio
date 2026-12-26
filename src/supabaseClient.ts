@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import type { IInquiryService } from './application/services/IInquiryService';
 
 // Get environment variables with type safety and fallback check
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
@@ -17,9 +18,10 @@ export const supabase = isSupabaseConfigured
   : null;
 
 /**
- * Robust Database Service with Seamless LocalStorage fallback
+ * Robust Database Service with Seamless LocalStorage fallback.
+ * Implements IInquiryService so high-level modules depend on the abstraction.
  */
-export const dbService = {
+export const dbService: IInquiryService = {
   /**
    * Fetch all inquiries
    */
