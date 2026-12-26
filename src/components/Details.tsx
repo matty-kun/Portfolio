@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useEffect,useState} from 'react'
 import type {Resume} from '../domain/entities/Resume'
 import {getSocialIcon} from '../utils/icons'
 
@@ -102,39 +102,88 @@ export function Bookshelf(){
   </section>
 }
 
-// Vercel production chart. The rolling week includes two partial calendar days.
-const period='Dec 19–26, 2026'
-const visitors=15
-const views=31
-const daily=[0,0,1,9,3,0,1,1].map((count,i)=>({
-  date:'Dec '+(19+i), count, x:i*86, y:100-count*10
-}))
-const last=daily[daily.length-1]
-const curve=daily.reduce((path,point,i)=>{
-  if(!i) return 'M'+point.x+' '+point.y
-  const prev=daily[i-1]
-  const mid=(point.x+prev.x)/2
-  return path+' C'+mid+' '+prev.y+' '+mid+' '+point.y+' '+point.x+' '+point.y
-},'')
+// Live Vercel Analytics 7-day chart with static fallback while loading.
+interface DailyPoint{date:string;day:string;year:number;count:number}
+interface VisitorsData{
+  live:boolean
+  period:string
+  caption:string
+  footnote:string
+  visitors:number
+  views:number
+  daily:DailyPoint[]
+}
+
+const fallbackVisitors:VisitorsData={
+  live:false,
+  period:'Dec 19–26, 2026',
+  caption:'Snapshot · Dec 19 to Dec 26, 2026 PHT',
+  footnote:'Rolling 7-day Vercel Analytics window.',
+  visitors:27,
+  views:140,
+  daily:[0,0,1,9,3,1,0,13].map((count,i)=>({
+    date:'Dec '+(19+i), day:String(19+i), year:2026, count
+  }))
+}
+
+let cachedVisitors:VisitorsData|null=null
+let visitorsRequest:Promise<VisitorsData>|null=null
+
+function fetchVisitors():Promise<VisitorsData>{
+  if(cachedVisitors) return Promise.resolve(cachedVisitors)
+  if(!visitorsRequest){
+    visitorsRequest=fetch('/api/visitors')
+      .then(r=>r.ok?r.json() as Promise<VisitorsData>:fallbackVisitors)
+      .then(d=>Array.isArray(d?.daily)&&d.daily.length?d:fallbackVisitors)
+      .catch(()=>fallbackVisitors)
+      .then(d=>{cachedVisitors=d;return d})
+  }
+  return visitorsRequest
+}
+
+function useVisitors():VisitorsData{
+  const [data,setData]=useState<VisitorsData>(()=>cachedVisitors??fallbackVisitors)
+  useEffect(()=>{
+    let active=true
+    fetchVisitors().then(d=>{if(active) setData(d)})
+    return ()=>{active=false}
+  },[])
+  return data
+}
 
 export function Visitors(){
+  const {period,caption,footnote,visitors,views,daily}=useVisitors()
+  const max=Math.max(1,...daily.map(d=>d.count))
+  const points=daily.map((d,i)=>({
+    ...d,
+    x:daily.length>1?Math.round((i/(daily.length-1))*602):0,
+    y:Math.round(100-(d.count/max)*84)
+  }))
+  const last=points[points.length-1]
+  const curve=points.reduce((path,point,i)=>{
+    if(!i) return 'M'+point.x+' '+point.y
+    const prev=points[i-1]
+    const mid=(point.x+prev.x)/2
+    return path+' C'+mid+' '+prev.y+' '+mid+' '+point.y+' '+point.x+' '+point.y
+  },'')
   return <section id="Visitors"><h2>Visitors</h2>
-    <div className="metrics"><span>Visitors<b>{visitors}</b></span><span>{last.date}, 2026<b>{last.count}</b></span><span>Total views · 7d<b>{views}</b></span></div>
+    <div className="metrics"><span>Visitors<b>{visitors}</b></span><span>{last.date}, {last.year}<b>{last.count}</b></span><span>Total views · 7d<b>{views}</b></span></div>
     <figure>
-      <figcaption>Visitors · {period}<small>Snapshot · Dec 19, 11 AM to Dec 26, 11:59 AM PHT</small></figcaption>
-      <svg viewBox="-6 0 614 112" role="img" aria-label={daily.map(d=>d.date+' visitors: '+d.count).join(', ')}>
+      <figcaption>Visitors · {period}<small>{caption}</small></figcaption>
+      <svg viewBox="-6 0 614 112" role="img" aria-label={points.map(d=>d.date+' visitors: '+d.count).join(', ')}>
         <defs><pattern id="grain" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#448cff"/></pattern></defs>
         <path d={curve+" V108 H0 Z"} fill="url(#grain)" opacity=".65"/>
         <path d={curve} fill="none" stroke="#579aff" strokeWidth="2.5"/>
-        {daily.map(d=><circle key={d.date} cx={d.x} cy={d.y} r={d===last?5:3} fill="#579aff"><title>{d.date+' · '+d.count}</title></circle>)}
+        {points.map(d=><circle key={d.date} cx={d.x} cy={d.y} r={d===last?5:3} fill="#579aff"><title>{d.date+' · '+d.count}</title></circle>)}
       </svg>
-      <div>{daily.map(d=><span key={d.date}>{d.date.slice(4)}</span>)}</div>
-      <small>Dec 19 and 26 are partial days.</small>
+      <div>{points.map(d=><span key={d.date}>{d.day}</span>)}</div>
+      <small>{footnote}</small>
     </figure>
   </section>
 }
 
 export function Signature({data,home}:{data:Resume,home:boolean}){
+  const {visitors,period}=useVisitors()
   return <footer className="signature">
     <blockquote>&ldquo;Let all your things be done with charity.&rdquo;</blockquote>
     <cite>1 Corinthians 16:14 &middot; KJV</cite>
