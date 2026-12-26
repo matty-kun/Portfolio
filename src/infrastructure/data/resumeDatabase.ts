@@ -10,6 +10,15 @@ export const mockDatabase: Resume = {
   summary: "Digital craftsman, Software Engineer, Architect, problem solver, and first-principles thinker skilled in React, Next.js, TypeScript, Firebase, and Supabase. I specialize in designing clean, scalable architectures and building robust real-world applications. Lately, I am delving into mobile app development and studying deeper into software architecture and clean code principles.\n\nI am also spearheading FarePay, which is currently in the planning phase with the Local Government Unit (LGU) to establish an ordinance that supports e-governance (e-gov) initiatives for local public transportation. Additionally, I actively lead the CODAX Community, routinely join regional and national programming competitions, and love connecting and collaborating with fellow builders to craft impact-driven technology.",
   projects: [
     {
+      firstCommit: "2026-12-21",
+      title: "Bioroom",
+      shortDescription: "Interactive 3D link-in-bio rooms",
+      websiteName: "https://bioroom.space/",
+      subtitle: "3D link-in-bio builder",
+      description: "Creators arrange furniture in a 3D room and attach links to each object. Visitors click around to discover their projects, products, and social profiles.",
+      bullets: []
+    },
+    {
       firstCommit: "2026-08-08",
       title: "Chesster", shortDescription: "Personal chess game analyzer",
       repositoryLink: "https://github.com/matty-kun/Chesster---Personal-Chess-Game-Analyzer",
