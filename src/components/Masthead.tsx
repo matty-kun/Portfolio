@@ -38,7 +38,7 @@ function Wave({theme}:{theme:string}) {
       const logo=mark.getBoundingClientRect()
       const cx=logo.left+logo.width/2-bounds.left
       const cy=logo.top+logo.height/2-bounds.top
-      const radius=Math.min(32,logo.width*.5+10)
+      const radius=Math.min(20,logo.width*.5+4)
       ctx!.clearRect(0,0,768,160)
       for (let x=0;x<256;x++) {
         const u=x/256
@@ -49,9 +49,9 @@ function Wave({theme}:{theme:string}) {
           // Carve out the wave itself, with a sparse fringe of checker cells.
           const dx=(x+.5)*bounds.width/256-cx
           const dy=(y+.5)*3*bounds.height/160-cy
-          if(Math.abs(dx)<radius+9 && Math.abs(dy)<radius+9){
+          if(Math.abs(dx)<radius+6 && Math.abs(dy)<radius+6){
             const distance=Math.hypot(dx,dy)
-            if(distance<radius+9*noise){
+            if(distance<radius+6*noise){
               ctx!.fillStyle=theme==='dark'?'#090a0d':'#fff'
               ctx!.fillRect(x*3,y*3,3,3)
               continue
@@ -101,7 +101,7 @@ export function Masthead({ theme,toggleTheme,home }: {
   return <>
     <Wave theme={theme}/>
     <nav className="bar" onClick={e=>{if((e.target as Element).closest("a,button")) playTap()}} aria-label="Site navigation">
-      <a href={home?'#Top':'/'} aria-label="Home" className="monogram"><img src="/m.svg?v=2" width="30" height="30" alt=""/></a>
+      <a href={home?'#Top':'/'} aria-label="Home" className="monogram"><img src="/m.svg?v=2" width="22" height="22" alt=""/></a>
       {home ? <div className="shortcuts">{[['Work','\u{1F4BC}'],['Certificates','\u{1F3C5}'],['Contact','\u{1F4AC}']].map(([label,icon])=>
         <a key={label} href={'#'+label} aria-label={label}><span>{label}</span><i aria-hidden="true">{icon}</i></a>)}</div> : <a href="/" aria-label="Back home">&larr;</a>}
       {home && <button onClick={open} aria-label="Open command palette"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>}

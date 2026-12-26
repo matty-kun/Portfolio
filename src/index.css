@@ -1340,7 +1340,7 @@ main.resume-container {
 
 /* Floating navigation */
 nav.bar {padding:0 6px;background:none;border:none;box-shadow:none;backdrop-filter:none}
-nav.bar a.monogram {mask:none;background:transparent;border:0;box-shadow:none;border-radius:0;width:46px;height:46px;flex:none}
+nav.bar a.monogram {mask:none;background:transparent;border:0;box-shadow:none;border-radius:0;width:32px;height:32px;flex:none}
 .shortcuts {display:flex;margin-right:auto;gap:6px}
 .bar .shortcuts a:nth-child(n) {display:flex;width:auto;color:#eee;font:500 13px var(--font-main);gap:2px;background:none;box-shadow:none;border:0}
 .shortcuts :is(span,i),.signature div>a,.signature div>span {
@@ -1349,7 +1349,7 @@ nav.bar a.monogram {mask:none;background:transparent;border:0;box-shadow:none;bo
   box-shadow:inset 0 1px #ffffff0d,0 2px 4px #0003;color:#ededee
 }
 .shortcuts i {width:30px;padding:0;font:16px system-ui;border-radius:9px}
-@media(max-width:640px){.shortcuts span{display:none}.bar .source{padding:0 5px}nav.bar,.shortcuts{gap:4px}nav.bar a.monogram{width:34px;height:34px}}
+@media(max-width:640px){.shortcuts span{display:none}.bar .source{padding:0 5px}nav.bar,.shortcuts{gap:4px}nav.bar a.monogram{width:28px;height:28px}}
 @media(max-width:360px){nav.bar{margin-inline:0;padding:0}}
 .folio #Experience .tags span {border-radius:99px;background:var(--panel);font-size:13px}
 .badges {display:flex;gap:10px;margin:16px 22px}
