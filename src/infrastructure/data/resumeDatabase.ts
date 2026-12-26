@@ -14,6 +14,7 @@ export const mockDatabase: Resume = {
       title: "Bioroom",
       shortDescription: "Interactive 3D link-in-bio rooms",
       websiteName: "https://bioroom.space/",
+      repositoryLink: "https://github.com/matty-kun/3d-bio-room",
       subtitle: "3D link-in-bio builder",
       description: "Creators arrange furniture in a 3D room and attach links to each object. Visitors click around to discover their projects, products, and social profiles.",
       bullets: []
