@@ -1,26 +1,57 @@
-import {useRef,useEffect} from 'react'
+import {useEffect,useRef,useState} from 'react'
 
-export function useGalleryScroll(hasGallery:boolean) {
+export function useGalleryScroll(count:number) {
   const galleryRef=useRef<HTMLDivElement>(null)
+  const pending=useRef(0)
+  const [paused,setPaused]=useState(()=>typeof matchMedia!=='undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches)
 
   function scrollGallery(direction:'left'|'right') {
     const row=galleryRef.current
     if(!row?.firstElementChild) return
     const step=row.firstElementChild.getBoundingClientRect().width
-    if(!step) return
-    const current=Math.round(row.scrollLeft/step)
-    const last=Math.round((row.scrollWidth-row.clientWidth)/step)
-    const next=(current+(direction==='left'?-1:1)+last+1)%(last+1)
-    row.scrollTo({left:next*step,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+    pending.current+=direction==='left'?-step:step
   }
 
   useEffect(()=>{
-    if(!hasGallery || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const timer=setInterval(()=>{
-      const row=galleryRef.current
-      if(!document.hidden && row && !row.parentElement?.matches(':hover,:focus-within')) scrollGallery('right')
-    },4500)
-    return ()=>clearInterval(timer)
-  },[hasGallery])
-  return {galleryRef,scrollGallery}
+    const row=galleryRef.current
+    if(!row || count<2) return
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+    let frame=0, previous=0, position=row.scrollLeft, lastWritten=position
+    let touching=false
+    const hold=()=>{touching=true;pending.current=0}
+    const release=()=>{touching=false}
+    const preference=()=>setPaused(reduced.matches)
+    function tick(now:number){
+      frame=requestAnimationFrame(tick)
+      const dt=Math.min(now-previous,50)/1000
+      previous=now
+      if(!row || touching || document.hidden) return
+      const cycle=row.scrollWidth/2
+      if(!cycle) return
+      // Follow a manual swipe without losing fractional pixels to scrollLeft rounding.
+      if(row.scrollLeft!==lastWritten) position=row.scrollLeft
+      if(pending.current){
+        const delta=reduced.matches || Math.abs(pending.current)<0.5
+          ? pending.current : pending.current*(1-Math.exp(-12*dt))
+        position+=delta
+        pending.current-=delta
+      }else if(!paused) position+=34*dt
+      position=(position%cycle+cycle)%cycle
+      row.scrollLeft=position
+      lastWritten=row.scrollLeft
+    }
+    row.addEventListener('touchstart',hold,{passive:true})
+    row.addEventListener('touchend',release)
+    row.addEventListener('touchcancel',release)
+    reduced.addEventListener('change',preference)
+    frame=requestAnimationFrame(tick)
+    return ()=>{
+      cancelAnimationFrame(frame)
+      row.removeEventListener('touchstart',hold)
+      row.removeEventListener('touchend',release)
+      row.removeEventListener('touchcancel',release)
+      reduced.removeEventListener('change',preference)
+    }
+  },[count,paused])
+  return {galleryRef,scrollGallery,paused,togglePause:()=>setPaused(value=>!value)}
 }

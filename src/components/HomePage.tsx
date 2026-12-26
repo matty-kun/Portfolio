@@ -1,25 +1,27 @@
+import {playTap} from '../utils/playTap'
+import {useGalleryScroll} from '../hooks/useGalleryScroll'
 import {MarginNote,Badges, Bookshelf, Visitors, Credentials} from './Details'
 import {Sticker} from './Sticker'
 import {ProjectTimeline} from './ProjectTimeline'
 import {SkillIcon} from './SkillIcon'
 import {GithubActivity} from './GithubActivity'
 import type { Resume } from '../domain/entities/Resume'
-import { useState, type RefObject } from 'react'
+import { useState } from 'react'
 import { getSocialIcon } from '../utils/icons'
 
 interface Props {
   resumeData: Resume
   onNavigate: (page:'projects'|'certificates')=>void
   onSelectCert:(index:number)=>void
-  galleryRef:RefObject<HTMLDivElement|null>
-  scrollGallery:(dir:'left'|'right')=>void
 }
 
 function Tags({items}:{items:string[]}){
   return <div className="tags">{items.map(item=><span key={item}><SkillIcon name={item}/>{item}</span>)}</div>
 }
 
-export function HomePage({resumeData:data,onNavigate,onSelectCert,galleryRef,scrollGallery}:Props){
+export function HomePage({resumeData:data,onNavigate,onSelectCert}:Props){
+  const photos=data.gallery??[]
+  const {galleryRef,scrollGallery,paused,togglePause}=useGalleryScroll(photos.length)
   const [hour]=useState(()=>new Date().getHours())
   const school=data.experience?.[0]
   const socials=[...(data.socials??[]),{platform:'Email',link:'mailto:'+data.email},{platform:'Calendar',link:'https://cal.com/matthewvargas'}]
@@ -34,9 +36,10 @@ export function HomePage({resumeData:data,onNavigate,onSelectCert,galleryRef,scr
           </div>
         </div>
         <ul>
-          <li>Worked on multiple projects, including an event management platform and a human resources information system (HRIS).</li>
-          <li>Worked on entity-relationship diagrams for the ticketing and booking microservice.</li>
-          <li>Reviewed backend logic, helped with testing, and contributed to proxy work.</li>
+          <li>Migrated the human resources information system (HRIS) from a monolithic backend to microservices.</li>
+          <li>Worked with the team on event management, ticketing, and church management systems. Participated in daily standups.</li>
+          <li>Mapped service call flows and created entity-relationship diagrams (ERDs) for ticketing and booking.</li>
+          <li>Reviewed backend logic, helped test services, and contributed to proxy work.</li>
         </ul>
         <Tags items={['Angular','Node.js','Express','Supabase','Database design','Microservices']}/>
       </div>
@@ -64,7 +67,7 @@ export function HomePage({resumeData:data,onNavigate,onSelectCert,galleryRef,scr
       <h2>Socials</h2>
       <div className="networks">{socials.map(s=><a key={s.platform} href={s.link}>
         <i>{s.platform==='Calendar'?'▦':s.platform==='Email'?'✉':getSocialIcon(s.platform)}</i>
-        <div><strong>{s.platform}</strong><code>{s.platform==='Email'?data.email:'@'+s.link.split('/').filter(Boolean).at(-1)}</code></div>
+        <div><strong>{s.platform}</strong><code>{s.platform==='Email'?data.email:'@'+s.link.split('/').filter(Boolean).at(-1)?.replace(/^@/,'')}</code></div>
       </a>)}</div>
     </section>
     <section id="Stack">
@@ -93,10 +96,14 @@ export function HomePage({resumeData:data,onNavigate,onSelectCert,galleryRef,scr
       <Badges/>
       <div className="inset">
 
-        <div className="gallery-wrapper">
-          <button className="gallery-arrow left" onClick={()=>scrollGallery('left')} aria-label="Previous photos">←</button>
-          <div className="gallery-container" ref={galleryRef}>{data.gallery?.map((src,i)=><img key={src} className="gallery-img" loading="lazy" src={src} alt={'Gallery '+(i+1)}/>)}</div>
-          <button className="gallery-arrow right" onClick={()=>scrollGallery('right')} aria-label="Next photos">→</button>
+        <div className="gallery-wrapper" role="region" aria-label="Photo carousel" onClick={e=>{if((e.target as Element).closest('button')) playTap()}}>
+          <button className="gallery-arrow left" onClick={()=>scrollGallery('left')} aria-label="Previous photos">&larr;</button>
+          <div className="gallery-container" ref={galleryRef}>
+            {[0,1].map(copy=>photos.map((src,i)=><img key={copy+'-'+src} className="gallery-img" loading="lazy"
+              src={src} aria-hidden={copy===1} alt={copy?'':'Gallery '+(i+1)}/>))}
+          </div>
+          <button className="gallery-arrow right" onClick={()=>scrollGallery('right')} aria-label="Next photos">&rarr;</button>
+          <button className="gallery-toggle" onClick={togglePause} aria-label={paused?'Play carousel':'Pause carousel'}>{paused?'Play':'Pause'}</button>
         </div>
       </div>
     </section>

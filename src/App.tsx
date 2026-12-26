@@ -7,7 +7,6 @@ import type { Resume } from './domain/entities/Resume';
 import { dbService } from './supabaseClient';
 import { useResumeContext } from './context/ResumeContext';
 import { useTheme } from './hooks/useTheme';
-import { useGalleryScroll } from './hooks/useGalleryScroll';
 import { useInquiryForm } from './hooks/useInquiryForm';
 import { useAdmin } from './hooks/useAdmin';
 import { CertificatesPage } from './components/CertificatesPage';
@@ -34,6 +33,21 @@ const safeStartViewTransition = (callback: () => void) => {
 // ---------------------------------------------------------------------------
 // App — responsible only for routing, shell layout, and wiring hooks
 // ---------------------------------------------------------------------------
+function DotMargin({side}: {side:'left'|'right'}) {
+  return <div className={'dot-margin '+side} aria-hidden="true"
+    onPointerMove={event=>{
+      if(event.pointerType==='touch') return
+      const field=event.currentTarget
+      const bounds=field.getBoundingClientRect()
+      field.style.setProperty('--dot-x',(event.clientX-bounds.left)+'px')
+      field.style.setProperty('--dot-y',(event.clientY-bounds.top)+'px')
+      field.classList.add('lit')
+    }}
+    onPointerLeave={event=>event.currentTarget.classList.remove('lit')}
+    onPointerCancel={event=>event.currentTarget.classList.remove('lit')}
+  />
+}
+
 function App() {
   const { getResumeUseCase } = useResumeContext();
 
@@ -48,9 +62,6 @@ function App() {
   });
 
   const { theme, toggleTheme } = useTheme();
-  const { galleryRef, scrollGallery } = useGalleryScroll(
-    !!(resumeData?.gallery?.length)
-  );
   const inquiryForm = useInquiryForm(dbService);
   const admin = useAdmin(dbService);
 
@@ -137,6 +148,8 @@ function App() {
     <>
       <main className="resume-container" style={{ position: 'relative' }}>
 
+        <DotMargin side="left"/>
+        <DotMargin side="right"/>
         <Masthead theme={theme} toggleTheme={toggleTheme} home={currentPage==='home'}/>
         <header className="intro">
           <div className="identity">
@@ -172,10 +185,6 @@ function App() {
             resumeData={resumeData}
             onNavigate={navigateTo}
             onSelectCert={selectCertificate}
-            galleryRef={galleryRef}
-
-
-            scrollGallery={scrollGallery}
           />
         )}
 

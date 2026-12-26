@@ -1,39 +1,38 @@
-import { useEffect, useState } from 'react';
-import { flushSync } from 'react-dom';
+import {useLayoutEffect,useRef,useState} from 'react'
+import {flushSync} from 'react-dom'
 
-const safeStartViewTransition = (callback: () => void) => {
-  if (!document.startViewTransition) {
-    callback();
-    return;
-  }
-  try {
-    const transition = document.startViewTransition(callback);
-    transition.ready.catch(() => {});
-    transition.finished.catch(() => {});
-  } catch {
-    callback();
-  }
-};
+export function useTheme(){
+  const [theme,setTheme]=useState(()=>localStorage.getItem('theme')==='light'?'light':'dark')
+  const active=useRef<ViewTransition|null>(null)
 
-export function useTheme() {
-  const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'dark');
+  useLayoutEffect(()=>{
+    document.documentElement.classList.toggle('dark',theme==='dark')
+    localStorage.setItem('theme',theme)
+  },[theme])
 
-  useEffect(() => {
-    if (theme === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
+  function toggleTheme(){
+    const next=theme==='dark'?'light':'dark'
+    const root=document.documentElement
+    active.current?.skipTransition()
+    if(!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches){
+      setTheme(next)
+      return
     }
-    localStorage.setItem('theme', theme);
-  }, [theme]);
-
-  const toggleTheme = () => {
-    safeStartViewTransition(() => {
-      flushSync(() => {
-        setTheme(prev => (prev === 'light' ? 'dark' : 'light'));
-      });
-    });
-  };
-
-  return { theme, toggleTheme };
+    root.dataset.themeReveal=next
+    try {
+      const transition=document.startViewTransition(()=>flushSync(()=>setTheme(next)))
+      active.current=transition
+      transition.ready.catch(()=>{})
+      const clear=()=>{
+        if(active.current!==transition) return
+        delete root.dataset.themeReveal
+        active.current=null
+      }
+      transition.finished.then(clear,clear)
+    } catch {
+      delete root.dataset.themeReveal
+      setTheme(next)
+    }
+  }
+  return {theme,toggleTheme}
 }

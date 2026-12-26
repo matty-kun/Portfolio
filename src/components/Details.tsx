@@ -99,6 +99,7 @@ export function Bookshelf(){
 
 // Vercel production chart. The rolling week includes two partial calendar days.
 const period='Dec 19–26, 2026'
+const visitors=15
 const views=31
 const daily=[0,0,1,9,3,0,1,1].map((count,i)=>({
   date:'Dec '+(19+i), count, x:i*86, y:100-count*10
@@ -113,7 +114,7 @@ const curve=daily.reduce((path,point,i)=>{
 
 export function Visitors(){
   return <section id="Visitors"><h2>Visitors</h2>
-    <div className="metrics"><span>Visitors<b>15</b></span><span>{last.date}, 2026<b>{last.count}</b></span><span>Total views · 7d<b>{views}</b></span></div>
+    <div className="metrics"><span>Visitors<b>{visitors}</b></span><span>{last.date}, 2026<b>{last.count}</b></span><span>Total views · 7d<b>{views}</b></span></div>
     <figure>
       <figcaption>Visitors · {period}<small>Snapshot · Dec 19, 11 AM to Dec 26, 11:59 AM PHT</small></figcaption>
       <svg viewBox="-6 0 614 112" role="img" aria-label={daily.map(d=>d.date+' visitors: '+d.count).join(', ')}>
@@ -133,7 +134,7 @@ export function Signature({data,home}:{data:Resume,home:boolean}){
     <blockquote>&ldquo;Let all your things be done with charity.&rdquo;</blockquote>
     <cite>1 Corinthians 16:14 &middot; KJV</cite>
     <p>Made with &lt;3 and lots of coffee. ☕</p>
-    <div>{home&&<a href="#Visitors">Visitor snapshot</a>}
+    <div>{home&&<a href="#Visitors">{visitors} visitors &middot; {period}</a>}
       <span>{data.socials?.map(s=><a key={s.platform} aria-label={s.platform} href={s.link}>{getSocialIcon(s.platform)}</a>)}</span>
       <a href={'mailto:'+data.email}>Email me ↗</a>
     </div>

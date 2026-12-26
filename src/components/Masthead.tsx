@@ -1,3 +1,4 @@
+import {playTap} from '../utils/playTap'
 import { useEffect, useRef, useState } from 'react'
 import {Source} from './GithubActivity'
 
@@ -63,13 +64,19 @@ export function Masthead({ theme,toggleTheme,home }: {
   const links=sections.filter(s=>s.toLowerCase().includes(query.trim().toLowerCase()))
   return <>
     <Wave/>
-    <nav className="bar" aria-label="Site navigation">
+    <nav className="bar" onClick={e=>{if((e.target as Element).closest("a,button")) playTap()}} aria-label="Site navigation">
       <a href={home?'#Top':'/'} aria-label="Home" className="monogram"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 21V3h5v3h3v3h2v3h2V9h2V6h3V3h5v18h-5V11h-2v3h-2v3h-4v-3H8v-3H6v10Z"/></svg></a>
       {home ? <div className="shortcuts">{[['Work','\u{1F4BC}'],['Certificates','\u{1F3C5}'],['Contact','\u{1F4AC}']].map(([label,icon])=>
         <a key={label} href={'#'+label} aria-label={label}><span>{label}</span><i aria-hidden="true">{icon}</i></a>)}</div> : <a href="/" aria-label="Back home">&larr;</a>}
       {home && <button onClick={open} aria-label="Open command palette"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>}
       <Source/>
-      <button onClick={toggleTheme} aria-label="Toggle theme">{theme==='dark'?<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 14a9 9 0 0 1-11-11 9 9 0 1 0 11 11"/><path d="m16 3 1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/></svg>:'\u2600'}</button>
+      <button onClick={event=>{
+        const rect=event.currentTarget.getBoundingClientRect()
+        const style=document.documentElement.style
+        style.setProperty('--theme-x',rect.left+rect.width/2+'px')
+        style.setProperty('--theme-y',rect.top+rect.height/2+'px')
+        toggleTheme()
+      }} aria-label="Toggle theme" aria-pressed={theme==='dark'}>{theme==='dark'?<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 14a9 9 0 0 1-11-11 9 9 0 1 0 11 11"/><path d="m16 3 1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/></svg>:'\u2600'}</button>
     </nav>
     {home && <>
       <nav className="ruler" aria-label="Page sections">{sections.map(s=><a key={s} href={'#'+s} aria-current={active===s?'location':undefined}><span>{s}</span></a>)}</nav>

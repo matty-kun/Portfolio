@@ -240,6 +240,8 @@ export const mockDatabase: Resume = {
     { platform: "LinkedIn", link: "https://www.linkedin.com/in/jm-vargas/" },
     { platform: "GitHub", link: "https://github.com/matty-kun" },
     { platform: "Facebook", link: "https://www.facebook.com/go.mattykun" },
-    { platform: "Instagram", link: "https://www.instagram.com/auto.mattech/" }
+    { platform: "Instagram", link: "https://www.instagram.com/auto.mattech/" },
+    { platform: "Threads", link: "https://www.threads.com/@auto.mattech" },
+    { platform: "X", link: "https://x.com/mattyy_kun" }
   ]
 };

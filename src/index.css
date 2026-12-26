@@ -1340,7 +1340,7 @@ main.resume-container {
 
 /* Floating navigation */
 nav.bar {padding:0 6px;background:none;border:none;box-shadow:none;backdrop-filter:none}
-nav.bar a.monogram {mask:none;background:#111318;border-radius:13px;width:46px;height:46px;flex:none}
+nav.bar a.monogram {mask:none;background:transparent;border:0;box-shadow:none;border-radius:0;width:46px;height:46px;flex:none}
 .shortcuts {display:flex;margin-right:auto;gap:6px}
 .bar .shortcuts a:nth-child(n) {display:flex;width:auto;color:#eee;font:500 13px var(--font-main);gap:2px;background:none;box-shadow:none;border:0}
 .shortcuts :is(span,i),.signature div>a,.signature div>span {
@@ -1401,8 +1401,8 @@ html, body {cursor:auto}
 .badges a {display:grid;justify-items:center;gap:6px;text-align:center;font:12px var(--font-main)}
 @media(max-width:550px){.badges{grid-template-columns:repeat(2,1fr)}}
 .gallery-wrapper .gallery-arrow {margin:0;flex:none;border-radius:50%;width:32px;height:32px}
-.gallery-container {gap:0;scroll-snap-type:x mandatory;min-width:0}
-.gallery-img {flex:0 0 50%;width:50%;min-width:0;height:260px;object-fit:contain;padding:4px;scroll-snap-align:start;box-sizing:border-box}
+.gallery-container {gap:0;min-width:0;scroll-behavior:auto;overflow-anchor:none}
+.gallery-img {flex:0 0 50%;width:50%;min-width:0;height:260px;object-fit:contain;padding:4px;box-sizing:border-box}
 @media(max-width:640px){.gallery-img {width:100%;flex-basis:100%}}
 
 #Bookshelf {padding:42px 22px 26px}
@@ -1431,13 +1431,28 @@ html, body {cursor:auto}
 @media(max-width:500px){#Visitors .metrics{font-size:10px;margin:12px}.metrics span{padding:10px 2%}}
 
 /* Dot fields fade away from the edges of the reading column. */
-main.resume-container::before,main.resume-container::after {
-  content:"";position:absolute;top:0;bottom:0;width:min(17vw,190px);pointer-events:none;
-  background:radial-gradient(circle,var(--text-secondary) .9px,transparent 1.2px) center/14px 14px;
-  opacity:.14;mask-image:linear-gradient(to right,#000,transparent)
+.dot-margin {
+  position:absolute;top:0;bottom:0;width:min(17vw,190px);
+  mask-image:linear-gradient(to right,#000,transparent);
 }
-main.resume-container::before {right:100%;transform:scaleX(-1)}
-main.resume-container::after {left:100%}
+.dot-margin.left {right:100%;mask-image:linear-gradient(to left,#000,transparent)}
+.dot-margin.right {left:100%}
+.dot-margin::before,.dot-margin::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle,var(--text-secondary) .9px,transparent 1.2px) center/14px 14px;
+  opacity:.14
+}
+.dot-margin::after {
+  opacity:0;transition:opacity .32s ease-out;
+  mask-image:radial-gradient(circle 105px at var(--dot-x,0) var(--dot-y,0),#000,transparent)
+}
+@media(hover:hover) and (pointer:fine){
+  .dot-margin.lit::after {opacity:.48;transition-duration:.12s}
+}
+@media(prefers-reduced-motion:reduce){
+  .dot-margin::after {transition:none}
+}
+@media(max-width:768px){.dot-margin{display:none}}
 .happy-star {width:54px;height:54px;filter:drop-shadow(0 2px 1px #0005)}
 .folio #Contact {padding-bottom:0}
 .jump.wrap {width:min(92vw,47dvh,480px);padding:0;border:0;overflow:hidden;background:#f6f5ee}
@@ -1455,3 +1470,28 @@ main.resume-container::after {left:100%}
 .signature .earthrise {margin:0;mask-image:linear-gradient(#000 58%,transparent 100%);background:radial-gradient(ellipse 49% 50% at 51% 76%,#3075d22e,transparent)}
 .signature .earthrise svg {width:100%;height:auto;display:block}
 @media(max-width:440px){.signature .credits span{font-size:11px;gap:6px}}
+
+.gallery-wrapper {padding-bottom:20px}
+.gallery-wrapper .gallery-toggle {position:absolute;bottom:0;right:32px;font:11px var(--mono);color:var(--text-secondary);padding:4px 8px;cursor:pointer}
+.gallery-toggle:hover {color:var(--text-primary)}
+
+/* Theme changes use a separate transition from page navigation. */
+html[data-theme-reveal]::view-transition-old(root),
+html[data-theme-reveal]::view-transition-new(root) {
+  animation:none;
+  mix-blend-mode:normal;
+}
+html[data-theme-reveal="light"]::view-transition-new(root) {
+  animation:daybreak .56s cubic-bezier(.25,.75,.25,1) both;
+}
+html[data-theme-reveal="dark"]::view-transition-new(root) {
+  animation:nightfall .52s cubic-bezier(.4,0,.18,1) both;
+}
+@keyframes daybreak {
+  from {clip-path:circle(0 at var(--theme-x,90%) var(--theme-y,5%))}
+  to {clip-path:circle(150vmax at var(--theme-x,90%) var(--theme-y,5%))}
+}
+@keyframes nightfall {
+  from {clip-path:polygon(0 -30%,100% -30%,100% 0,0 -30%)}
+  to {clip-path:polygon(0 -30%,100% -30%,100% 130%,0 100%)}
+}
