@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 
 type Particle = { x:number, y:number, vx:number, vy:number, radius:number, life:number }
 
-function snowfall(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, moving = true) {
+function snowfall(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, reduced: boolean) {
   const flakes: Particle[] = []
   const spray: Particle[] = []
   const banks = new Map<Element, number[]>()
@@ -17,12 +17,11 @@ function snowfall(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, movi
     canvas.width = width * scale
     canvas.height = height * scale
     ctx.scale(scale, scale)
-    if (!moving) redraw()
     flakes.length = 0
-    for (let i = 0; i < Math.min(160, width * height / 13500); i++) {
+    for (let i = 0; i < Math.min(160, width * height / (reduced ? 32000 : 13500)); i++) {
       const radius = 0.6 + random() ** 2 * 2
       flakes.push({x:random()*width, y:random()*height, vx:random()*6,
-        vy:14+radius*18, radius, life:0.3+random()*0.6})
+        vy:(reduced ? 0.45 : 1)*(14+radius*18), radius, life:0.3+random()*0.6})
     }
   }
 
@@ -36,7 +35,6 @@ function snowfall(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, movi
       const steps = Math.ceil(Math.hypot(dx,dy)/10)
       for (let i=1; i<steps; i++) strokes.push({x:x+dx*i/steps,y:y+dy*i/steps})
     }
-    if (!moving) redraw()
     strokes.push({x,y})
     previous = {x,y,time:e.timeStamp}
   }
@@ -65,7 +63,7 @@ function snowfall(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, movi
         if (Math.abs(dx)>22 || p.y<base-depth-(ground ? 32 : 19) || depth<0.3) continue
         const removed = depth*(1-(dx/22)**2)
         depth -= removed
-        for (let j=0; moving && j<removed/2 && spray.length<450; j++) {
+        for (let j=0; !reduced && j<removed/2 && spray.length<450; j++) {
           spray.push({x,y:base-depth-random()*removed,vx:dx*4+random()*100-50,
             vy:-30-random()*105,radius:0.5+random()*1.3,life:1})
         }
@@ -88,9 +86,9 @@ function snowfall(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, movi
   }
   function draw(now:number) {
     frame = 0
-    if (moving) redraw()
-    if (moving && now-last<1000/45) return
-    const dt = moving ? Math.min(0.06,(now-last)/1000) : 0
+    redraw()
+    if (now-last<1000/(reduced ? 24 : 45)) return
+    const dt = Math.min(0.08,(now-last)/1000)
     last = now
     ctx.clearRect(0,0,width,height)
     const dark = document.documentElement.classList.contains('dark')
@@ -103,11 +101,14 @@ function snowfall(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, movi
       dot(f)
     }
     ctx.globalAlpha = 1
-    const shade = ctx.createLinearGradient(0,height-32,0,height)
-    shade.addColorStop(0,ice)
-    shade.addColorStop(1,dark?'#8595a6':'#d8edff')
-    ctx.fillStyle = shade
-    bank(canvas,0,height,width,dt)
+    const bottom = document.documentElement.scrollHeight - window.scrollY
+    if (bottom <= height+32) {
+      const shade = ctx.createLinearGradient(0,bottom-32,0,bottom)
+      shade.addColorStop(0,ice)
+      shade.addColorStop(1,dark?'#8595a6':'#d8edff')
+      ctx.fillStyle = shade
+      bank(canvas,0,bottom,width,dt)
+    }
     ctx.fillStyle = ice
     // Each label and icon has its own outline, separated by a transparent gap.
     for (const el of document.querySelectorAll('.shortcuts span, .shortcuts i, .networks a, .signature div > a, .mobile-menu button')) {
@@ -118,9 +119,9 @@ function snowfall(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, movi
       if (rect.width <= inset*2) continue
       ctx.save()
       ctx.beginPath()
-      ctx.roundRect(rect.left,rect.top,rect.width,rect.height,radius)
+      ctx.roundRect(rect.left,rect.top-4,rect.width,rect.height,radius)
       ctx.clip()
-      bank(el,rect.left+inset,rect.top+6,rect.width-2*inset,dt)
+      bank(el,rect.left+inset,rect.top+2,rect.width-2*inset,dt)
       ctx.restore()
     }
     strokes.length = 0
@@ -136,13 +137,11 @@ function snowfall(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, movi
   }
   resize()
   redraw()
-  if (!moving) window.addEventListener('scroll',redraw,{passive:true})
   window.addEventListener('resize',resize)
   window.addEventListener('pointermove',brush,{passive:true})
   window.addEventListener('pointerdown',brush,{passive:true})
   return () => {
     cancelAnimationFrame(frame)
-    window.removeEventListener('scroll',redraw)
     window.removeEventListener('resize',resize)
     window.removeEventListener('pointermove',brush)
     window.removeEventListener('pointerdown',brush)
@@ -153,10 +152,10 @@ function snowfall(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, movi
 export function Snow({theme}:{theme:string}) {
   const ref = useRef<HTMLCanvasElement>(null)
   const [motion] = useState(()=>matchMedia('(prefers-reduced-motion: reduce)'))
-  const [moving,setMoving] = useState(!motion.matches)
+  const [reduced,setReduced] = useState(motion.matches)
   useEffect(()=>{
     function followSystem() {
-      setMoving(!motion.matches)
+      setReduced(motion.matches)
     }
     motion.addEventListener('change',followSystem)
     return ()=>motion.removeEventListener('change',followSystem)
@@ -164,7 +163,7 @@ export function Snow({theme}:{theme:string}) {
   useEffect(()=>{
     const canvas = ref.current
     const ctx = canvas?.getContext('2d')
-    if (canvas && ctx) return snowfall(canvas,ctx,moving)
-  },[moving,theme])
+    if (canvas && ctx) return snowfall(canvas,ctx,reduced)
+  },[reduced,theme])
   return createPortal(<canvas ref={ref} aria-hidden="true" style={{position:'fixed', inset:0, width:'100%', height:'100%', pointerEvents:'none', zIndex:46}}/>, document.body)
 }
