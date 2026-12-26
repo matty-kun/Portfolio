@@ -1,7 +1,6 @@
 import { Masthead } from './components/Masthead';
 import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
-import heroImg from './assets/profile_suit.jpg';
 import type { Resume } from './domain/entities/Resume';
 import { dbService } from './supabaseClient';
 import { useResumeContext } from './context/ResumeContext';
@@ -10,7 +9,6 @@ import { useCursor } from './hooks/useCursor';
 import { useGalleryScroll } from './hooks/useGalleryScroll';
 import { useInquiryForm } from './hooks/useInquiryForm';
 import { useAdmin } from './hooks/useAdmin';
-import { useProfileImage } from './hooks/useProfileImage';
 import { CertificatesPage } from './components/CertificatesPage';
 import { ProjectsPage } from './components/ProjectsPage';
 import { HomePage } from './components/HomePage';
@@ -54,7 +52,6 @@ function App() {
   const { galleryRef, scrollGallery } = useGalleryScroll(
     !!(resumeData?.gallery?.length)
   );
-  const profileImage = useProfileImage();
   const inquiryForm = useInquiryForm(dbService);
   const admin = useAdmin(dbService);
 
@@ -151,29 +148,21 @@ function App() {
     <>
       <main className="resume-container" style={{ position: 'relative' }}>
 
-        <Masthead github={resumeData.github} theme={theme} toggleTheme={toggleTheme} home={currentPage==='home'}/>
+        <Masthead theme={theme} toggleTheme={toggleTheme} home={currentPage==='home'}/>
         <header className="intro">
           <div className="identity">
-            <div className="portrait" onMouseEnter={profileImage.handleMouseEnter}
-              onMouseLeave={profileImage.handleMouseLeave} onClick={profileImage.handleProfileClick}>
-              <img src={profileImage.isHoveredProfile ? profileImage.avatarUrl : heroImg} alt={resumeData.name}/>
-            </div>
-            <div>
-              <h1>{resumeData.name} <span>✌️</span></h1>
-              <small>🌏 {resumeData.location}</small>
-            </div>
-            <button onClick={() => inquiryForm.setIsProjectModalOpen(true)}>Start a project ↗</button>
+            <p>{resumeData.name} <span>&#9996;&#65039;</span></p>
+            <i/>
+            <small>&#127759; &nbsp;{resumeData.location}</small>
           </div>
-          <h2>I build software for my community.</h2>
-          <p>I’m Matt, a software engineer and computer science student. I’m working on FarePay for local commuters and bringing developers together through CODAX.</p>
-          <div><div>{admin.submittedProjects.length > 0 && (
+          <h1>I build &#128421;&#65039; software for my community.</h1>
+          <p>I study computer science, build tools for local commuters through FarePay, and bring developers together through CODAX.</p>
+          {admin.submittedProjects.length > 0 && (
                 <button onClick={() => admin.setIsDashboardOpen(true)} className="email-me-btn" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'transparent', border: '1px dashed var(--border-color)', color: 'var(--text-primary)' }}>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="0" ry="0"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/></svg>
                   Client Hub ({admin.submittedProjects.length})
                 </button>
               )}
-            </div>
-          </div>
         </header>
 
         {/* Page content */}

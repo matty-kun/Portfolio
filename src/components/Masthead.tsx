@@ -1,80 +1,84 @@
 import { useEffect, useRef, useState } from 'react'
 import { getSocialIcon } from '../utils/icons'
 
-function Landscape() {
-  const canvas = useRef<HTMLCanvasElement>(null)
+const sections = ['Top','Experience','Work','Education','Socials','Stack','Contact','Activity','Certificates']
+
+function Wave() {
+  const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
-    const ctx = canvas.current?.getContext('2d')
+    const canvas = ref.current!
+    const ctx = canvas.getContext('2d')
     if (!ctx) return
-    let seed = 33
-    const random = () => (seed = seed * 16807 % 2147483647) / 2147483647
-    const sky = ctx.createLinearGradient(0, 0, 0, 69)
-    ;['#081936','#17458c','#527edd','#f19e98','#ffce84'].forEach((color,i) => sky.addColorStop(i/4,color))
-    ctx.fillStyle = sky
-    ctx.fillRect(0,0,384,96)
-    for(let i=0;i<155;i++){
-      ctx.fillStyle = i%3 ? '#ffffff70' : '#fff'
-      ctx.fillRect(Math.floor(random()*384), Math.floor(random()*44),1,1)
-    }
-    for(let y=-11;y<=11;y++){
-      const w=Math.round(Math.sqrt(121-y*y))
-      ctx.fillStyle='#fff4bd'
-      ctx.fillRect(222-w,55+y,w*2+1,1)
-    }
-    for(let i=0;i<65;i++){
-      const y=36+Math.floor(random()*27)
-      ctx.fillStyle=y>48?'#ffdab78a':'#acaee977'
-      ctx.fillRect(Math.floor(random()*384),y,Math.floor(random()*29),1)
-    }
-    const ridges = [
-      [51,44,58,51,43,56,63,59,68,64,57,45,53,39,54,55,40],
-      [52,61,55,62,57,64,71,65,69,75,64,59,64,54,61,50,49],
-      [60,65,70,64,69,73,76,81,78,82,75,71,67,68,62,64,52],
-      [71,72,79,81,78,85,87,89,92,87,86,82,80,75,76,70,65]
-    ]
-    ridges.forEach((points,i)=>{
-      ctx.fillStyle=['#5862ab','#304888','#142c5a','#080f20'][i]
-      for(let x=0;x<384;x++){
-        const j=Math.floor(x/24)
-        const y=Math.floor(points[j]+(points[j+1]-points[j])*(x%24)/24+Math.sin(x*.5+i)+random()*2)
-        ctx.fillRect(x,y,1,96-y)
-        if(i>=2 && random()<.24){
-          const height=Math.floor(random()*(4+Math.abs(x-193)*.09)*(i===3?1:.45))
-          for(let k=0;k<height;k++){
-            const r=Math.floor(k*.21*(k%4===3?.5:1))
-            ctx.fillRect(x-r,y-height+k,r*2+1,1)
-          }
+    const motion = matchMedia('(prefers-reduced-motion: reduce)')
+    let frame = 0, last = -100
+    function draw(ms:number) {
+      if (!motion.matches) frame = requestAnimationFrame(draw)
+      if (ms-last < 60 || document.hidden) return
+      last = ms
+      const t = ms / 2200
+      ctx!.clearRect(0,0,768,160)
+      for (let x=0;x<256;x++) {
+        const u=x/256
+        const edge=28+6*Math.sin(x*.061+t)+4*Math.sin(x*.12-t)+3*Math.sin(x*.35+t)+10*Math.exp(-((u-.67)**2)/.012)
+        for(let y=0;y<53;y++) {
+          const d=edge-y+2*Math.sin(y*.48+x*.3+t)
+          const noise=Math.sin(133*x+37*y)*.5+.5
+          const pattern=(x+y)%2
+          if(d < -noise*5 || (pattern && d < 10+noise*17) || (!pattern && d<1 && noise<.5)) continue
+          const gold=(d<1 && noise>.55) || (Math.abs(u-.68)<.09 && d<6 && noise>.36)
+          ctx!.fillStyle=gold?'#f3a875':pattern?'#142b4c':d<12?'#588ed2':noise>.5?'#245b9d':'#3973bd'
+          ctx!.fillRect(x*3,y*3,3,3)
         }
       }
-    })
+    }
+    function restart(){cancelAnimationFrame(frame);last=-100;draw(0)}
+    restart()
+    motion.addEventListener('change',restart)
+    return ()=>{cancelAnimationFrame(frame);motion.removeEventListener('change',restart)}
   },[])
-  return <canvas className="landscape" ref={canvas} width="384" height="96" aria-hidden="true"/>
+  return <canvas id="Top" ref={ref} width="768" height="160" aria-hidden="true"/>
 }
 
-export function Masthead({ github, theme, toggleTheme, home }: {
-  github:string, theme:string, toggleTheme:()=>void, home:boolean
+export function Masthead({ theme,toggleTheme,home }: {
+  theme:string, toggleTheme:()=>void, home:boolean
 }) {
-  const dialog = useRef<HTMLDialogElement>(null)
+  const dialog=useRef<HTMLDialogElement>(null)
   const [query,setQuery]=useState('')
-  const sections=['Experience','Work','Skills','About','Certificates','Connect','Gallery']
-  const results=sections.filter(label=>label.toLowerCase().includes(query.trim().toLowerCase()))
+  const [active,setActive]=useState('Top')
+  function open(){setQuery('');dialog.current?.showModal()}
+  useEffect(()=>{
+    if(!home) return
+    function keys(e:KeyboardEvent){
+      if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();open()}
+    }
+    function track(){
+      const current=sections.filter(id=>(document.getElementById(id)?.getBoundingClientRect().top??Infinity)<135)
+      setActive(current.at(-1)??'Top')
+    }
+    track()
+    window.addEventListener('keydown',keys)
+    window.addEventListener('scroll',track,{passive:true})
+    return ()=>{window.removeEventListener('keydown',keys);window.removeEventListener('scroll',track)}
+  },[home])
+  const links=sections.filter(s=>s.toLowerCase().includes(query.trim().toLowerCase()))
   return <>
-    <Landscape/>
-    <nav className="dock" aria-label="Portfolio">
-      <a href="/" aria-label="Home"><svg width="28" height="24" viewBox="0 0 11 9" fill="#a3d6ff"><path d="M0 9V0h2v1h1v1h1v1h1v1h1V3h1V2h1V1h1V0h2v9H9V4H8v1H7v1H6v1H5V6H4V5H3V4H2v5Z"/></svg></a>
-      <a href="/projects">Work</a>
-      <a href="https://cal.com/matthewvargas">Book a call ↗</a>
-      {home && <button aria-label="Find a section" onClick={()=>{setQuery('');dialog.current?.showModal()}}>
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-      </button>}
-      <a href={github} aria-label="GitHub">{getSocialIcon('GitHub')}</a>
-      <button aria-label="Toggle theme" onClick={toggleTheme}>{theme==='dark'?'☾':'☀'}</button>
+    <Wave/>
+    <nav className="bar" aria-label="Site navigation">
+      <a href={home?'#Top':'/'} aria-label="Home" className="monogram">M</a>
+      <a href={home?'#Work':'/'} aria-label={home?'Work':'Back home'}>←</a>
+      {home && <button onClick={open} aria-label="Open command palette"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>}
+      <a className="source" href="https://github.com/matty-kun/Portfolio" aria-label="View source on GitHub">{getSocialIcon('GitHub')}</a>
+      <button onClick={toggleTheme} aria-label="Toggle theme">{theme==='dark'?'◕':'☀'}</button>
     </nav>
-    <dialog ref={dialog} className="jump" aria-label="Find a section">
-      <button onClick={()=>dialog.current?.close()} aria-label="Close">×</button>
-      <input autoFocus aria-label="Search sections" placeholder="Find a section..." value={query} onChange={e=>setQuery(e.target.value)}/>
-      {results.map(label=><a key={label} href={'#'+label} onClick={()=>dialog.current?.close()}>{label}</a>)}
-      {!results.length && <p>No matching sections</p>}
-    </dialog>
+    {home && <>
+      <nav className="ruler" aria-label="Page sections">{sections.map(s=><a key={s} href={'#'+s} aria-current={active===s?'location':undefined}><span>{s}</span></a>)}</nav>
+      <div className="mobile-menu"><button onClick={open}>Menu</button><a href="#Contact" aria-label="Contact">+</a></div>
+      <dialog className="jump" ref={dialog} aria-label="Navigate">
+        <button onClick={()=>dialog.current?.close()} aria-label="Close">×</button>
+        <input autoFocus aria-label="Find section" placeholder="Search sections..." value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&links.length){dialog.current?.close();location.hash=links[0]}}}/>
+        {links.map(s=><a key={s} href={'#'+s} onClick={()=>dialog.current?.close()}>{s}</a>)}
+        {!links.length&&<p>No matches</p>}
+      </dialog>
+    </>}
   </>
 }

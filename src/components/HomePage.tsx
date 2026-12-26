@@ -1,217 +1,102 @@
-import type { Resume } from '../domain/entities/Resume';
-import type { RefObject } from 'react';
-import { getSocialIcon } from '../utils/icons';
+import type { Resume } from '../domain/entities/Resume'
+import { useState, type RefObject } from 'react'
+import { getSocialIcon } from '../utils/icons'
+import portrait from '../assets/profile_suit.jpg'
+import { useProfileImage } from '../hooks/useProfileImage'
 
 interface Props {
-  resumeData: Resume;
-  expandedProjects: Set<number>;
-  onToggleProject: (index: number) => void;
-  onNavigate: (page: 'projects' | 'certificates') => void;
-  onSelectCert: (index: number) => void;
-  galleryRef: RefObject<HTMLDivElement | null>;
-  scrollGallery: (dir: 'left' | 'right') => void;
-  setIsProjectModalOpen: (v: boolean) => void;
+  resumeData: Resume
+  expandedProjects: Set<number>
+  onToggleProject: (index:number)=>void
+  onNavigate: (page:'projects'|'certificates')=>void
+  onSelectCert:(index:number)=>void
+  galleryRef:RefObject<HTMLDivElement|null>
+  scrollGallery:(dir:'left'|'right')=>void
+  setIsProjectModalOpen:(v:boolean)=>void
 }
 
-// ---------------------------------------------------------------------------
-// Shared ProjectCard (home preview variant)
-// ---------------------------------------------------------------------------
-function ProjectCard({
-  project,
-  index,
-  isExpanded,
-  onToggle,
-}: {
-  project: Resume['projects'][0];
-  index: number;
-  isExpanded: boolean;
-  onToggle: (i: number) => void;
-}) {
-  return (
-    <div className="project-card" onClick={() => onToggle(index)}>
-      <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', width: '100%' }}>
-          <h4 className="project-title" style={{ margin: 0 }}>{project.title}</h4>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0 }}>
-            {project.websiteName && (
-              <a href={project.websiteName.startsWith('http') ? project.websiteName : `https://${project.websiteName}`} target="_blank" rel="noopener noreferrer" className="project-website-pill" onClick={e => e.stopPropagation()} title="Visit Website">
-                Website ↗
-              </a>
-            )}
-            {project.videoLink && (
-              <a href={project.videoLink} target="_blank" rel="noopener noreferrer" className="project-website-pill" onClick={e => e.stopPropagation()} title="Watch Video Demo">
-                Video ↗
-              </a>
-            )}
-            {project.repositoryLink && (
-              <a href={project.repositoryLink} target="_blank" rel="noopener noreferrer" className="project-website-pill" onClick={e => e.stopPropagation()} title="GitHub Repository">
-                GitHub ↗
-              </a>
-            )}
-          </div>
-        </div>
-        <p className="project-short-desc" style={{ marginTop: '0.4rem', marginBottom: 0, width: '100%', textAlign: 'left' }}>
-          {project.shortDescription || project.subtitle}
-        </p>
-      </div>
-      <div className={`project-full-details ${isExpanded ? 'expanded' : ''}`}>
-        <div className="project-full-details-inner">
-          <p className="project-description">{project.description}</p>
-          <ul className="project-bullets">
-            {project.bullets.map((bullet, idx) => <li key={idx}>{bullet}</li>)}
-          </ul>
-        </div>
-      </div>
-    </div>
-  );
+function Tags({items}:{items:string[]}){
+  return <div className="tags">{items.map(item=><span key={item}>{item}</span>)}</div>
 }
 
-// ---------------------------------------------------------------------------
-// HomePage
-// ---------------------------------------------------------------------------
-export function HomePage({
-  resumeData,
-  expandedProjects,
-  onToggleProject,
-  onNavigate,
-  onSelectCert,
-  galleryRef,
-  scrollGallery,
-}: Props) {
-  return (
-    <>
-      <div className="grid-layout">
-        {/* Left Column */}
-        <aside className="sidebar-column">
-          {resumeData.experience?.length ? (
-            <section id="Experience" className="section sec-experience">
-              <h3 className="section-title">Experience</h3>
-              {resumeData.experience.map(exp => (
-                <article key={exp.company} className="entry">
-                  <div className="mark" aria-hidden="true">{exp.subItems ? 'ND' : '</>'}</div>
-                  <div>
-                    <h4>{exp.company}</h4>
-                    <p>{exp.role.replace(' ??','')}</p>
-                    <time>{exp.year}</time>
-                  </div>
-                  {exp.description && <p>{exp.description}</p>}
-                  {exp.subItems?.map(sub=>(
-                    <div className="role" key={sub.company}>
-                      <strong>{sub.company}</strong> {sub.role}<time>{sub.year}</time>
-                    </div>
-                  ))}
-                </article>
-              ))}
-            </section>
-          ) : null}
-          {/* About */}
-          <section id="About" className="section sec-about">
-            <h3 className="section-title">About Me</h3>
-            <div className="summary-text" style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-              {resumeData.summary.split('\n\n').map((para, i) => (
-                <p key={i} style={{ margin: 0, color: 'var(--text-primary)', fontSize: '0.95rem', lineHeight: 1.8 }}>{para}</p>
-              ))}
-            </div>
-          </section>
-
-          {/* Projects preview */}
-          <section id="Work" className="section sec-projects">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-              <h3 className="section-title" style={{ margin: 0, flex: 1 }}>Work</h3>
-              {resumeData.projects.length > 4 && (
-                <button onClick={() => onNavigate('projects')} style={{ background: 'none', border: 'none', color: 'var(--text-primary)', cursor: 'pointer', fontSize: '0.95rem', padding: '0 0 0 1rem', flexShrink: 0 }}>
-                  View All &gt;
-                </button>
-              )}
-            </div>
-            <div className="projects-grid">
-              {resumeData.projects.slice(0, 4).map((project, index) => (
-                <ProjectCard key={index} project={project} index={index} isExpanded={expandedProjects.has(index)} onToggle={onToggleProject} />
-              ))}
-            </div>
-          </section>
-
-          {/* Extras & Certs */}
-          <section id="Certificates" className="section sec-certs">
-            <h3 className="section-title">Extras &amp; Certifications</h3>
-            <div className="sidebar-grid">
-              {resumeData.extras.map((extra, index) => {
-                const hasCert = extra.link && extra.link !== '#';
-                if (hasCert) {
-                  return (
-                    <button
-                      key={index}
-                      onClick={() => { onSelectCert(index); onNavigate('certificates'); }}
-                      className="block-card"
-                      style={{ cursor: 'pointer', fontFamily: 'inherit' }}
-                    >
-                      <span className="block-card-title">{extra.title}</span>
-                      <span className="block-card-sub">View Certificate ↗</span>
-                    </button>
-                  );
-                }
-                return (
-                  <div key={index} className="block-card">
-                    <span className="block-card-title">{extra.title}</span>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* Connect */}
-          {resumeData.socials && resumeData.socials.length > 0 && (
-            <section id="Connect" className="section sec-socials">
-              <h3 className="section-title">Connect</h3>
-              <div className="sidebar-grid">
-                {resumeData.socials.map((social, idx) => (
-                  <a key={idx} href={social.link} target="_blank" rel="noopener noreferrer" className="block-card" title={social.platform}>
-                    {getSocialIcon(social.platform)}
-                    <span className="block-card-title" style={{ marginTop: '0.25rem' }}>{social.platform}</span>
-                  </a>
-                ))}
-              </div>
-            </section>
-          )}
-        </aside>
-
-        {/* Right Column */}
-        <div className="main-column">
-          {/* Skills */}
-          <section id="Skills" className="section sec-skills">
-            <h3 className="section-title">Skills</h3>
-            {resumeData.skillCategories.map((category, index) => (
-              <div key={index} className="skill-category">
-                <h4 className="skill-title">{category.title}</h4>
-                <div className="skill-list">
-                  {category.skills.map((skill, idx) => (
-                    <span key={idx} className="skill-tag">{skill}</span>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </section>
-
-
+export function HomePage({resumeData:data,expandedProjects,onToggleProject,onNavigate,onSelectCert,galleryRef,scrollGallery,setIsProjectModalOpen}:Props){
+  const image=useProfileImage()
+  const [hour]=useState(()=>new Date().getHours())
+  const school=data.experience?.[0]
+  const socials=[...(data.socials??[]),{platform:'Email',link:'mailto:'+data.email},{platform:'Calendar',link:'https://cal.com/matthewvargas'}]
+  return <div className="folio">
+    <section id="Experience">
+      <h2>Experience</h2>
+      <div className="inset">
+        <div className="org">
+          <b className="tile">F</b>
+          <div><a href="https://farepayph.vercel.app/">FarePay ↗</a><strong>Founder &amp; Software Engineer</strong>
+            <time>Oct 2024 – Present · Midsayap, Cotabato</time></div>
+        </div>
+        <ul>
+          <li>Built a fare calculator for local commuters and drivers using Midsayap’s Ordinance No. 536. It accounts for the route, baggage, and number of passengers.</li>
+          <li>Added offline support so commuters can check a fare on their phones even when mobile data drops out.</li>
+          <li>Connected MapTiler and OpenRouteService for route calculations, with TomTom as a fallback.</li>
+        </ul>
+        <Tags items={['Next.js','React','TypeScript','Tailwind CSS','Firebase','MapTiler','OpenRouteService','TomTom']}/>
+      </div>
+    </section>
+    <section id="Work">
+      <h2>Work</h2>
+      <div className="inset">
+        <div className="folder">🗂️ <em>Projects</em></div>
+        {data.projects.map((p,i)=><div key={p.title}>
+          <div className="workline">
+            <button aria-expanded={expandedProjects.has(i)} onClick={()=>onToggleProject(i)}><strong>{p.title}</strong><span>{p.shortDescription}</span><small>{expandedProjects.has(i)?'−':'↗'}</small></button>
+            {p.repositoryLink && <a aria-label={p.title+' GitHub'} href={p.repositoryLink}>{getSocialIcon('GitHub')}</a>}
+            {p.websiteName && <a aria-label={'Visit '+p.title} href={p.websiteName.startsWith('http')?p.websiteName:'https://'+p.websiteName}>↗</a>}
+            {p.videoLink && <a aria-label={'Watch '+p.title} href={p.videoLink}>▷</a>}
+          </div>
+          {expandedProjects.has(i)&&<p className="detail">{p.description}</p>}
+        </div>)}
+        <button className="more" onClick={()=>onNavigate('projects')}>All projects →</button>
+      </div>
+    </section>
+    <section id="Education">
+      <h2>Education</h2>
+      <div className="inset">
+        <div className="org"><b className="tile school">ND</b>
+        <div><strong>{school?.company}</strong>{school?.role}<time>{school?.year} · Midsayap, Philippines</time></div></div>
+        <h3>Relevant coursework</h3>
+        <Tags items={['Computer Architecture','Automata','Computer Networks','Advanced Databases','Systems Integration','Graphics and Visualization']}/>
+      </div>
+    </section>
+    <section id="Socials">
+      <h2>Socials</h2>
+      <div className="networks">{socials.map(s=><a key={s.platform} href={s.link}>
+        <i>{s.platform==='Calendar'?'▦':s.platform==='Email'?'✉':getSocialIcon(s.platform)}</i>
+        <div><strong>{s.platform}</strong><code>{s.platform==='Email'?data.email:'@'+s.link.split('/').filter(Boolean).at(-1)}</code></div>
+      </a>)}</div>
+    </section>
+    <section id="Stack">
+      <h2>Stack</h2>
+      {data.skillCategories.map((c,i)=><div key={c.title} className="stackline"><strong><code>0{i+1}</code> {c.title}</strong><Tags items={c.skills}/></div>)}
+    </section>
+    <section id="Contact" className="inset">
+      <img className="face" src={image.isHoveredProfile?image.avatarUrl:portrait} alt={data.name} onClick={image.handleProfileClick} onMouseEnter={image.handleMouseEnter} onMouseLeave={image.handleMouseLeave}/>
+      <h2>Good {hour<12?'morning':hour<18?'afternoon':'evening'}!</h2>
+      <ul><li>I’m Matt, a computer science student at Notre Dame of Midsayap College.</li><li>I lead CODAX Community and build web and mobile apps for people in my community.</li></ul>
+      <button className="more" onClick={()=>setIsProjectModalOpen(true)}>Start a project ↗</button> <a className="more" href="https://cal.com/matthewvargas">Schedule a call ↗</a>
+    </section>
+    <section id="Activity">
+      <h2>Activity</h2>
+      <div className="inset">
+        <a href={data.github}>GitHub activity ↗</a>
+        <div className="gallery-wrapper">
+          <button className="gallery-arrow left" onClick={()=>scrollGallery('left')} aria-label="Previous photos">←</button>
+          <div className="gallery-container" ref={galleryRef}>{data.gallery?.map((src,i)=><img key={src} className="gallery-img" loading="lazy" src={src} alt={'Gallery '+(i+1)}/>)}</div>
+          <button className="gallery-arrow right" onClick={()=>scrollGallery('right')} aria-label="Next photos">→</button>
         </div>
       </div>
-
-      {/* Gallery */}
-      {resumeData.gallery && resumeData.gallery.length > 0 && (
-        <section id="Gallery" className="section sec-gallery">
-          <h3 className="section-title">Gallery</h3>
-          <div className="gallery-wrapper">
-            <button className="gallery-arrow left" onClick={() => scrollGallery('left')} aria-label="Scroll Left">&#8592;</button>
-            <div className="gallery-container" ref={galleryRef}>
-              {/* Images rendered twice — the RAF loop resets at the halfway point for a seamless infinite scroll */}
-              {[...resumeData.gallery, ...resumeData.gallery].map((imgSrc, index) => (
-                <img key={index} src={imgSrc} alt={`Gallery image ${index + 1}`} className="gallery-img" loading="lazy" />
-              ))}
-            </div>
-            <button className="gallery-arrow right" onClick={() => scrollGallery('right')} aria-label="Scroll Right">&#8594;</button>
-          </div>
-        </section>
-      )}
-    </>
-  );
+    </section>
+    <section id="Certificates">
+      <h2>Certificates</h2>
+      {data.extras.map((c,i)=><button key={c.title} className="certline" onClick={()=>{onSelectCert(i);onNavigate('certificates')}}>{c.title}<span>↗</span></button>)}
+    </section>
+  </div>
 }
