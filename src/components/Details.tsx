@@ -68,7 +68,7 @@ const books=[
   ['12 Rules for Life','Jordan B. Peterson','0345816021','#faf9f5','#292724',279,48],
   ['Be a People Person','John C. Maxwell','0781448433','#0c1920','#d6d9a2',251,34],
   ['Think Like a Programmer','V. Anton Spraul','1593274246','#ffdf67','#161616',264,39],
-  ['Holy Bible','King James Version','0718091736','#fffaf1','#966215',254,45]
+  ['Holy Bible','King James Version','KJV026','#201f23','#e6ca8a',254,45]
 ] as const
 
 export function Bookshelf(){
@@ -89,7 +89,7 @@ export function Bookshelf(){
           <span className="spine" style={{backgroundColor,color,width}}>
             <b>{title}</b><small>{author}</small>
           </span>
-          <img src={'https://images-na.ssl-images-amazon.com/images/P/'+isbn+'.01.L.jpg'}
+          <img src={isbn==='KJV026'?'https://shop.biblesociety-eswatini.org/wp-content/uploads/2025/02/KJV026_holy.jpg':'https://images-na.ssl-images-amazon.com/images/P/'+isbn+'.01.L.jpg'}
             referrerPolicy="no-referrer" alt={title+' — '+author} loading="lazy"/>
         </button>
       })}
@@ -130,18 +130,50 @@ export function Visitors(){
 
 export function Signature({data,home}:{data:Resume,home:boolean}){
   return <footer className="signature">
-    <blockquote>“Talk is cheap. Show me the code.”</blockquote>
-    <cite>Linus Torvalds</cite>
+    <blockquote>&ldquo;Let all your things be done with charity.&rdquo;</blockquote>
+    <cite>1 Corinthians 16:14 &middot; KJV</cite>
     <p>Made with &lt;3 and lots of coffee. ☕</p>
     <div>{home&&<a href="#Visitors">Visitor snapshot</a>}
       <span>{data.socials?.map(s=><a key={s.platform} aria-label={s.platform} href={s.link}>{getSocialIcon(s.platform)}</a>)}</span>
       <a href={'mailto:'+data.email}>Email me ↗</a>
     </div>
     <div><a href="https://cal.com/matthewvargas">Schedule a call ↗</a></div>
-    <div>Inspired by <a href="https://akoder.xyz">Akoder</a><a href="https://sumandey.in">Suman Dey</a><a href="https://github.com/matty-kun/Portfolio">Source ↗</a></div>
+    <div className="credits">
+      <span>Inspired by
+        <a href="https://akoder.xyz"><img src="https://akoder.xyz/favicon.svg" alt=""/>Akoder</a>
+        <a href="https://www.sumandey.in/"><img src="https://www.sumandey.in/favicon.svg?v=2" alt=""/>Suman Dey</a>
+      </span>
+      <a href="https://github.com/matty-kun/Portfolio">{getSocialIcon('GitHub')} Source</a>
+    </div>
     <time dateTime="2026-12-26">Last updated Dec 26, 2026</time>
-    <div aria-hidden className="horizon"><i/></div>
+    <Globe/>
   </footer>
 }
 
 
+
+function Globe(){
+  return <div className="earthrise" aria-hidden="true">
+    <svg viewBox="0 0 760 208" preserveAspectRatio="xMidYMax meet">
+      <defs>
+        <radialGradient id="sea" cx=".52" cy=".75" r=".71">
+          <stop stopColor="#040816"/><stop offset=".74" stopColor="#13396b"/><stop offset="1" stopColor="#72c6ff"/>
+        </radialGradient>
+        <radialGradient id="land" cx=".61" cy=".14" r=".62">
+          <stop stopColor="#e9f7ff"/><stop offset=".65" stopColor="#91ceff"/><stop offset="1" stopColor="#325484"/>
+        </radialGradient>
+        <pattern id="earthDots" width="5" height="5" patternUnits="userSpaceOnUse">
+          <rect width="5" height="5" fill="white"/><circle cx="2.5" cy="2.5" r="1.55" fill="black"/>
+        </pattern>
+        <mask id="halftone"><rect width="760" height="208" fill="url(#earthDots)"/></mask>
+        <clipPath id="planet"><circle cx="380" cy="537" r="490"/></clipPath>
+      </defs>
+      <g clipPath="url(#planet)" mask="url(#halftone)">
+        <rect y="45" width="760" height="165" fill="url(#sea)"/>
+        <path fill="url(#land)" d="M125 98 183 80 221 84 228 74 246 77 255 61 290 47 314 53 305 64 281 73 294 80 330 62 352 60 345 52 378 45 416 59 436 55 459 42 611 74 675 120 658 129 642 122 657 146 637 144 612 121 590 123 594 132 578 140 568 155 541 151 532 173 515 169 502 149 481 146 459 166 447 190 428 173 418 146 393 130 372 139 389 153 360 171 335 133 320 136 334 171 353 175 329 207 282 225 271 196 241 176 212 180 182 158 189 132 220 116 254 117 269 128 306 127 296 115 282 113 266 106 250 97 232 105 213 99 195 112 167 109 164 96Z"/>
+        <path fill="#b1daff" d="m614 147 12 9-3 18-10-13zm-44 39 32 3 21 12-38-3zm-67-6 6 5-3 9-5-4zM167 79l15-8 9 15-15 3z"/>
+      </g>
+      <text x="170" y="45" fontSize="32">&#128752;&#65039;</text>
+    </svg>
+  </div>
+}

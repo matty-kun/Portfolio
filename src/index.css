@@ -1283,14 +1283,14 @@ main.resume-container {
 #Contact {padding-bottom:22px}
 .mascots {display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 25px}
 
-.star {color:#ffdc76;font-size:60px;position:relative;top:3px;line-height:1;text-shadow:0 2px #b37c36}
+
 .star:after {content:'•‿•';position:absolute;inset:24px 0 auto;text-align:center;font:12px Arial;color:#493510}
 .folio #Contact h2 {background:var(--panel);font:italic 500 25px/32px var(--serif);padding:0 22px;border-block:1px dashed var(--rule)}
 #Contact ul {margin:14px 24px 20px 44px;font-size:16px;line-height:32px}
 #Contact li+li {margin-top:10px}
 #Contact strong {color:var(--text-primary);font-weight:500}
 #Contact .sticker {width:34px;height:30px;margin:0 4px}
-#Contact button.more {margin-left:24px}
+
 .gh-title,.gh-title a {display:flex;align-items:center;gap:6px;font-weight:600}
 .gh-title svg,.wrap svg {width:16px;height:16px}
 .gh-title button {color:#589bff;background:#3185ff22;border:1px solid #3185ff33;border-radius:18px;padding:3px 10px;font-size:11px}
@@ -1309,9 +1309,9 @@ main.resume-container {
 .days [data-level="3"] {background:#247afa}
 .days [data-level="4"] {background:#6bb0ff;color:#091735}
 .days span:hover {outline:1px solid #86bbff}
-.wrap {text-align:center;padding:35px;background:radial-gradient(circle at top,#124695,#090d18 80%);color:white}
-.wrap h3 {font:italic 32px var(--serif)}
-.wrap strong {display:block;font-size:60px}
+
+
+
 @media(max-width:767px){.intro h1{font-size:14px}.identity p{font-size:clamp(18px,5vw,24px)}}
 .alpha-logo {flex:none;object-fit:contain;padding:5px;background:#101b33;border-radius:8px}
 .mascots .face {position:relative;width:72px;height:72px;object-fit:contain;align-self:flex-end;transform-origin:bottom;transition:transform .2s}
@@ -1384,10 +1384,7 @@ nav.bar a.monogram {mask:none;background:#111318;border-radius:13px;width:46px;h
 .signature span a {color:inherit;display:flex}
 .signature svg {width:16px;height:16px}
 .signature time {display:block;text-align:right;margin:40px 22px 0;font-size:11px}
-.signature .horizon {height:clamp(110px,23vw,175px);overflow:hidden;align-items:start;padding-top:35px}
-.horizon i {display:block;width:115%;flex:none;aspect-ratio:1;border-radius:50%;box-shadow:0 -3px 28px #2464e460;
- background:radial-gradient(circle,#071023 1.6px,transparent 1.8px) 0 0/5px 5px,radial-gradient(circle at center,#060913 46%,#132e68 62%,#4185fc 69%,#d1edff 71%);
- mask-image:linear-gradient(black,transparent 20%)}
+
 html, body {cursor:auto}
 
 .folio section {position:relative}
@@ -1432,3 +1429,29 @@ html, body {cursor:auto}
 .metrics span:last-child {border:0}
 #Visitors figure {background:linear-gradient(var(--panel),var(--bg-primary))}
 @media(max-width:500px){#Visitors .metrics{font-size:10px;margin:12px}.metrics span{padding:10px 2%}}
+
+/* Dot fields fade away from the edges of the reading column. */
+main.resume-container::before,main.resume-container::after {
+  content:"";position:absolute;top:0;bottom:0;width:min(17vw,190px);pointer-events:none;
+  background:radial-gradient(circle,var(--text-secondary) .9px,transparent 1.2px) center/14px 14px;
+  opacity:.14;mask-image:linear-gradient(to right,#000,transparent)
+}
+main.resume-container::before {right:100%;transform:scaleX(-1)}
+main.resume-container::after {left:100%}
+.happy-star {width:54px;height:54px;filter:drop-shadow(0 2px 1px #0005)}
+.folio #Contact {padding-bottom:0}
+.jump.wrap {width:min(92vw,47dvh,480px);padding:0;border:0;overflow:hidden;background:#f6f5ee}
+.jump.wrap a,.jump.wrap img {display:block;width:100%;height:auto;padding:0}
+.jump.wrap button {position:absolute;right:6px;top:6px;background:#161616;color:white;border-radius:50%;width:28px;height:28px;cursor:pointer}
+.volumes button:last-child {overflow:hidden}
+.volumes button:last-child img {object-fit:cover;scale:1.085}
+.signature cite {text-transform:none;letter-spacing:.09em}
+.signature p {margin-top:24px}
+.signature>div {margin-top:12px}
+.signature div>a,.signature div>span {font:12px var(--font-main);background:#29292b;color:#d0d0d3;gap:8px}
+.signature .credits a {align-items:center;gap:5px}
+.credits img {width:17px;height:17px;object-fit:contain}
+.signature time {margin-top:26px}
+.signature .earthrise {margin:0;mask-image:linear-gradient(#000 58%,transparent 100%);background:radial-gradient(ellipse 49% 50% at 51% 76%,#3075d22e,transparent)}
+.signature .earthrise svg {width:100%;height:auto;display:block}
+@media(max-width:440px){.signature .credits span{font-size:11px;gap:6px}}

@@ -144,8 +144,8 @@ function App() {
             <i/>
             <small><Sticker kind="earth"/> &nbsp;{resumeData.location}</small>
           </div>
-          <h1>I build <Sticker kind="screen"/> software for my community.</h1>
-          <p>At Notre Dame of Midsayap College, I study computer science and build tools for everyday questions, like how much a ride across town should cost.</p>
+          <h1>I turn campus problems into <Sticker kind="screen"/> working software.</h1>
+          <p>I’m Matt, a computer science student in Cotabato. I build web and mobile apps with fellow students, from event check-ins to fare estimates.</p>
           {admin.submittedProjects.length > 0 && (
                 <button onClick={() => admin.setIsDashboardOpen(true)} className="email-me-btn" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'transparent', border: '1px dashed var(--border-color)', color: 'var(--text-primary)' }}>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="0" ry="0"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/></svg>
@@ -176,7 +176,6 @@ function App() {
 
 
             scrollGallery={scrollGallery}
-            setIsProjectModalOpen={inquiryForm.setIsProjectModalOpen}
           />
         )}
 

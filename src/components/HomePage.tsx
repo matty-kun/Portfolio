@@ -13,14 +13,13 @@ interface Props {
   onSelectCert:(index:number)=>void
   galleryRef:RefObject<HTMLDivElement|null>
   scrollGallery:(dir:'left'|'right')=>void
-  setIsProjectModalOpen:(v:boolean)=>void
 }
 
 function Tags({items}:{items:string[]}){
   return <div className="tags">{items.map(item=><span key={item}><SkillIcon name={item}/>{item}</span>)}</div>
 }
 
-export function HomePage({resumeData:data,onNavigate,onSelectCert,galleryRef,scrollGallery,setIsProjectModalOpen}:Props){
+export function HomePage({resumeData:data,onNavigate,onSelectCert,galleryRef,scrollGallery}:Props){
   const [hour]=useState(()=>new Date().getHours())
   const school=data.experience?.[0]
   const socials=[...(data.socials??[]),{platform:'Email',link:'mailto:'+data.email},{platform:'Calendar',link:'https://cal.com/matthewvargas'}]
@@ -29,8 +28,8 @@ export function HomePage({resumeData:data,onNavigate,onSelectCert,galleryRef,scr
       <h2>Experience</h2>
       <div className="inset">
         <div className="org">
-          <img className="alpha-logo" src="https://www.alphaexplora.com/assets/alpha-logo-white-D15IaKOq.png" alt="Alphaexplora" width="40" height="40"/>
-          <div><a href={data.linkedin}>Alphaexplora Information Technology Services</a>
+          <a href="https://www.alphaexplora.com/"><img className="alpha-logo" src="https://www.alphaexplora.com/assets/alpha-logo-white-D15IaKOq.png" alt="Alphaexplora" width="40" height="40"/></a>
+          <div><a href="https://www.alphaexplora.com/">Alphaexplora Information Technology Services</a>
             <strong>Intern</strong>
           </div>
         </div>
@@ -74,14 +73,19 @@ export function HomePage({resumeData:data,onNavigate,onSelectCert,galleryRef,scr
     </section>
     <section id="Contact"><div className="mascots">
       <img className="face" src="/avatar.png" alt={data.name}/>
-      <span className="star" aria-hidden="true">&#9733;</span></div>
+      <svg className="happy-star" aria-hidden="true" viewBox="0 0 72 72">
+        <defs><linearGradient id="sunshine" x2="0" y2="1"><stop stopColor="#fff4b3"/><stop offset="1" stopColor="#ffc04b"/></linearGradient></defs>
+        <path d="M36 3 44 27 69 27 49 42 57 66 36 51 15 66 23 42 3 27 28 27Z" fill="url(#sunshine)" stroke="#bc8041" strokeWidth="1.3" strokeLinejoin="round"/>
+        <path fill="#fff5" d="M36 4 36 36 28 27ZM4 27 36 36 23 42ZM36 36 49 42 57 66Z"/>
+        <g fill="#402616"><ellipse cx="28" cy="36" rx="1.7" ry="2.4"/><ellipse cx="44" cy="36" rx="1.7" ry="2.4"/></g>
+        <path d="M30 41q6 7 12 0" stroke="#402616" strokeWidth="1.7" strokeLinecap="round" fill="none"/>
+      </svg></div>
       <h2>Good {hour<12?'morning':hour<18?'afternoon':'evening'} !</h2>
       <ul>
         <li><strong>I&rsquo;m Matt, a computer science student</strong> <Sticker kind="window"/> at Notre Dame of Midsayap College. I build web and mobile apps for my community.</li>
         <li><strong>I share the decisions, mistakes, and lessons</strong> <Sticker kind="book"/> along the way, because the process is often more useful than a polished launch announcement.</li>
         <li><strong>Right now, I&rsquo;m shipping small, useful software</strong> <Sticker kind="plane"/> and becoming a sharper product engineer with every release.</li>
       </ul>
-      <button className="more" onClick={()=>setIsProjectModalOpen(true)}>Start a project ↗</button> <a className="more" href="https://cal.com/matthewvargas">Schedule a call ↗</a>
     </section>
     <section id="Activity">
       <MarginNote section="Activity"/>
