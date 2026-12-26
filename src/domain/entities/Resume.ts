@@ -1,4 +1,6 @@
 export interface Project {
+  firstCommit?: string;
+  documented?: string;
   title: string;
   shortDescription?: string;
   websiteName?: string;

@@ -12,7 +12,7 @@ export function AdminLoginModal({ isAdminModalOpen, adminPasscode, setAdminPassc
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: '360px' }}>
-        <button className="modal-close-btn" onClick={onClose} style={{ cursor: 'none' }}>&times;</button>
+        <button className="modal-close-btn" onClick={onClose}>&times;</button>
         <h4 className="modal-title">Admin Passcode</h4>
         <form onSubmit={onSubmit} className="inquiry-form" style={{ marginTop: '1rem' }}>
           <div className="form-group">
@@ -29,7 +29,7 @@ export function AdminLoginModal({ isAdminModalOpen, adminPasscode, setAdminPassc
               style={{ letterSpacing: '0.25em', textAlign: 'center', fontSize: '1.25rem' }}
             />
           </div>
-          <button type="submit" className="schedule-call-btn" style={{ width: '100%', justifyContent: 'center', marginTop: '1rem', cursor: 'none' }}>
+          <button type="submit" className="schedule-call-btn" style={{ width: '100%', justifyContent: 'center', marginTop: '1rem' }}>
             Unlock Studio &rarr;
           </button>
         </form>

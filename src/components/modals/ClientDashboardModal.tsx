@@ -14,7 +14,7 @@ export function ClientDashboardModal({ isDashboardOpen, onClose, submittedProjec
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-content dashboard-modal" onClick={e => e.stopPropagation()} style={{ maxWidth: '640px' }}>
-        <button className="modal-close-btn" onClick={onClose} style={{ cursor: 'none' }}>&times;</button>
+        <button className="modal-close-btn" onClick={onClose}>&times;</button>
         <h4 className="modal-title">Client Hub Dashboard</h4>
 
         <div className="dashboard-content" style={{ maxHeight: '70vh', overflowY: 'auto', paddingRight: '0.5rem' }}>
@@ -84,11 +84,11 @@ export function ClientDashboardModal({ isDashboardOpen, onClose, submittedProjec
                       Status: <strong style={{ color: 'var(--accent)' }}>{proj.status}</strong>
                     </span>
                     <div style={{ display: 'flex', gap: '0.5rem' }}>
-                      <button onClick={() => onClientDelete(proj.id)} className="schedule-call-btn" style={{ background: 'transparent', border: '1px solid rgba(255, 0, 0, 0.4)', color: 'rgba(255, 0, 0, 0.8)', padding: '0.45rem 0.75rem', cursor: 'none', fontSize: '0.82rem', fontWeight: 600 }}>
+                      <button onClick={() => onClientDelete(proj.id)} className="schedule-call-btn" style={{ background: 'transparent', border: '1px solid rgba(255, 0, 0, 0.4)', color: 'rgba(255, 0, 0, 0.8)', padding: '0.45rem 0.75rem', fontSize: '0.82rem', fontWeight: 600 }}>
                         🗑️ Delete
                       </button>
                       {level <= 3 && (
-                        <a href="https://cal.com/matthewvargas" target="_blank" rel="noopener noreferrer" className="schedule-call-btn" style={{ textDecoration: 'none', fontSize: '0.82rem', padding: '0.45rem 0.9rem', cursor: 'none' }}>
+                        <a href="https://cal.com/matthewvargas" target="_blank" rel="noopener noreferrer" className="schedule-call-btn" style={{ textDecoration: 'none', fontSize: '0.82rem', padding: '0.45rem 0.9rem' }}>
                           BOOK DISCOVERY CALL &rarr;
                         </a>
                       )}

@@ -8,8 +8,6 @@
   --accent: #4b5563;
   --accent-glow: rgba(75, 85, 99, 0.15);
   --border-color: #e5e7eb;
-  --cursor-color: #000000;
-  --cursor-glow: rgba(0, 0, 0, 0.08);
   
   --font-main: 'Futura', 'Trebuchet MS', Arial, sans-serif;
 }
@@ -22,8 +20,6 @@ html.dark {
   --accent: #a0a0a0;
   --accent-glow: rgba(160, 160, 160, 0.15);
   --border-color: #262626;
-  --cursor-color: #ffffff;
-  --cursor-glow: rgba(255, 255, 255, 0.15);
 }
 
 * {
@@ -116,7 +112,6 @@ a:hover {
   padding: 0.5rem 1.1rem;
   font-size: 0.85rem;
   font-weight: 500;
-  cursor: none;
   transition: all 0.2s ease;
   text-decoration: none;
   text-transform: uppercase;
@@ -140,7 +135,6 @@ a:hover {
   padding: 0.5rem 1.1rem;
   font-size: 0.85rem;
   font-weight: 500;
-  cursor: none;
   transition: all 0.2s ease;
   text-decoration: none;
   text-transform: uppercase;
@@ -790,51 +784,6 @@ a:hover {
   }
 }
 
-/* Custom Cursor styling */
-@media (pointer: fine) {
-  html, body {
-    cursor: none;
-  }
-  
-  a, button, [role="button"], input, select, textarea, .project-card, .certificate-list-item, .project-website-pill {
-    cursor: none !important;
-  }
-
-  .cursor-dot {
-    width: 6px;
-    height: 6px;
-    background-color: var(--cursor-color);
-    border-radius: 0;
-    position: fixed;
-    top: 0;
-    left: 0;
-    pointer-events: none;
-    z-index: 9999;
-    will-change: transform;
-    transition: background-color 0.2s;
-  }
-
-  .cursor-ring {
-    width: 32px;
-    height: 32px;
-    border: 1px solid var(--cursor-color);
-    border-radius: 0;
-    position: fixed;
-    top: 0;
-    left: 0;
-    pointer-events: none;
-    z-index: 9998;
-    will-change: transform;
-    transition: border-color 0.2s, background-color 0.2s;
-  }
-
-  .cursor-ring.hovered {
-    background-color: var(--cursor-glow);
-    border-color: var(--cursor-color);
-  }
-}
-
-
 /* Timeline Styles */
 .timeline {
   position: relative;
@@ -954,7 +903,6 @@ a:hover {
   border: none;
   font-size: 1.5rem;
   color: var(--text-secondary);
-  cursor: none;
   padding: 0.25rem;
 }
 
@@ -1016,7 +964,6 @@ a:hover {
   background-position: right 0.75rem center;
   background-size: 14px;
   padding-right: 2.25rem;
-  cursor: none;
 }
 
 .form-input:focus, .form-select:focus, .form-textarea:focus {
@@ -1260,7 +1207,6 @@ a:hover {
   border: 1px solid var(--border-color);
   color: var(--text-primary);
   text-align: left;
-  cursor: none;
   font-family: inherit;
   font-size: 0.88rem;
   transition: all 0.2s ease;
@@ -1350,8 +1296,8 @@ main.resume-container {
 .folio li+li {margin-top:6px}
 .tags {display:flex;gap:8px;flex-wrap:wrap}
 .tags span,.folio .more {display:inline-flex;padding:4px 11px;align-items:center;border:1px dashed var(--rule);border-radius:6px;line-height:20px;color:var(--text-secondary)}
-#Experience .tags span:before {content:'';width:10px;height:10px;background:currentColor;opacity:.65;margin-right:7px;border-radius:2px}
-#Experience .tags span:nth-child(even):before {border-radius:50%}
+
+
 .folio h3 {font-size:14px;margin:15px 0 8px}
 .folder {display:flex;align-items:center;font-size:28px;gap:10px;padding-left:6px}
 .folder em {font:italic 22px/28px var(--serif);background:var(--panel);padding-inline:10px}
@@ -1370,7 +1316,7 @@ main.resume-container {
 .networks code {margin:0;overflow-wrap:anywhere}
 .stackline {display:grid;grid-template-columns:30% 1fr;align-items:center;padding:13px 24px;border-bottom:1px dashed var(--rule)}
 .stackline code {display:inline;margin-right:6px}
-.face {width:56px;height:56px;border-radius:12px;object-fit:cover;object-position:top}
+
 #Contact h2 {padding:8px 0 0;background:none;border:0;font:30px var(--serif)}
 .certline {width:100%;padding:16px 24px;text-align:left;border-bottom:1px dashed var(--rule)!important}
 .jump {margin:auto;width:min(90%,420px);padding:16px;background:var(--bg-secondary);color:var(--text-primary);border-radius:14px;border:1px solid var(--border-color)}
@@ -1425,16 +1371,16 @@ main.resume-container {
 .identity .earth {width:16px;height:16px}
 .folder .sticker {width:34px;height:34px}
 .folder em {background:var(--rule)}
-.tile.alpha {background:linear-gradient(145deg,#17334c,#12728a);font:italic bold 26px/40px Georgia}
+
 .seal {border-radius:50%;object-fit:cover}
 .org strong {font-weight:500}
 .org a {font-weight:600}
-.folio .tags span:before {display:none!important}
-.tags small {font:10px var(--mono);padding:2px;background:var(--rule);margin-right:6px;border-radius:3px}
+
+
 .stackline>strong {color:var(--text-secondary);font:12px var(--mono)}
 #Contact {padding-bottom:22px}
 .mascots {display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 25px}
-.face {position:relative;top:5px;border-radius:50%;width:52px;height:52px}
+
 .star {color:#ffdc76;font-size:60px;position:relative;top:3px;line-height:1;text-shadow:0 2px #b37c36}
 .star:after {content:'•‿•';position:absolute;inset:24px 0 auto;text-align:center;font:12px Arial;color:#493510}
 .folio #Contact h2 {background:var(--panel);font:italic 500 25px/32px var(--serif);padding:0 22px;border-block:1px dashed var(--rule)}
@@ -1465,3 +1411,28 @@ main.resume-container {
 .wrap h3 {font:italic 32px var(--serif)}
 .wrap strong {display:block;font-size:60px}
 @media(max-width:767px){.intro h1{font-size:14px}.identity p{font-size:clamp(18px,5vw,24px)}}
+.alpha-logo {flex:none;object-fit:contain;padding:5px;background:#101b33;border-radius:8px}
+.mascots .face {position:relative;width:72px;height:72px;object-fit:contain;align-self:flex-end;transform-origin:bottom;transition:transform .2s}
+.mascots .face:hover {transform:scale(1.08)}
+.mascots {height:72px}
+.folio .tags span {display:inline-flex;align-items:center;gap:6px;font:500 14px/20px var(--font-main);padding:4px 12px;border:1px dashed color-mix(in srgb,var(--text-primary) 10%,transparent);border-radius:7.2px;background:transparent}
+.tags svg {width:18px;height:18px;flex:none}
+.stackline {grid-template-columns:24% 1fr;padding-block:15px}
+.stackline strong {padding-right:12px}
+.timeline-years .folder {margin:14px 0 6px;font-size:26px}
+.timeline-years .folder em {font:italic 22px/28px var(--serif)}
+.timeline-note,.dated-project>time {font:12px/18px var(--mono);color:var(--text-secondary)}
+.dated-project {display:flex;align-items:flex-start;gap:12px}
+.dated-project>time {flex:none;width:52px;margin:13px 0 0 4px}
+.dated-project>div {min-width:0;flex:1}
+.dated-project .workline {padding-left:0}
+.dated-project .workline strong {font-weight:600}
+.dated-project .project-card {margin-bottom:12px}
+.timeline-years {margin-bottom:20px}
+@media(max-width:640px){
+  .stackline {display:block}
+  .dated-project {gap:6px}
+  .dated-project>time {font-size:10px;width:40px;margin:8px 0}
+  .dated-project .workline {flex-wrap:wrap;gap:4px}
+  .dated-project .workline button {min-width:110px}
+}

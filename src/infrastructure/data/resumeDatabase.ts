@@ -10,16 +10,19 @@ export const mockDatabase: Resume = {
   summary: "Digital craftsman, Software Engineer, Architect, problem solver, and first-principles thinker skilled in React, Next.js, TypeScript, Firebase, and Supabase. I specialize in designing clean, scalable architectures and building robust real-world applications. Lately, I am delving into mobile app development and studying deeper into software architecture and clean code principles.\n\nI am also spearheading FarePay, which is currently in the planning phase with the Local Government Unit (LGU) to establish an ordinance that supports e-governance (e-gov) initiatives for local public transportation. Additionally, I actively lead the CODAX Community, routinely join regional and national programming competitions, and love connecting and collaborating with fellow builders to craft impact-driven technology.",
   projects: [
     {
+      firstCommit: "2026-08-08",
       title: "Chesster", shortDescription: "Personal chess game analyzer",
       repositoryLink: "https://github.com/matty-kun/Chesster---Personal-Chess-Game-Analyzer",
       subtitle: "Chess analysis", description: "A personal project for reviewing my chess games.", bullets: []
     },
     {
+      firstCommit: "2025-10-23",
       title: "Word Hunt", shortDescription: "Console word game in Java",
       repositoryLink: "https://github.com/matty-kun/Word-Hunt-Console-Based-Hangman-Game-in-Java",
       subtitle: "Java", description: "A console game where players guess a hidden word one letter at a time.", bullets: []
     },
     {
+      firstCommit: "2025-10-18",
       title: "FarePay",
       shortDescription: "Web App for Fair Ride Pricing",
       websiteName: "https://farepayph.vercel.app/",
@@ -36,6 +39,7 @@ export const mockDatabase: Resume = {
       ]
     },
     {
+      firstCommit: "2025-08-25",
       title: "Monument",
       shortDescription: "Real-Time Intramural Score & Event Management System",
       websiteName: "https://themonument.vercel.app/",
@@ -52,6 +56,7 @@ export const mockDatabase: Resume = {
       ]
     },
     {
+      documented: "May 2026",
       title: "QualitixWeb",
       shortDescription: "Accreditation Compliance Management System",
       subtitle: "Project Repository: [GitHub Link]",
@@ -67,6 +72,7 @@ export const mockDatabase: Resume = {
       ]
     },
     {
+      firstCommit: "2026-04-13",
       title: "Flow",
       shortDescription: "Personal Time Tracking & Focus App",
       websiteName: "https://flowph.vercel.app/",
@@ -83,6 +89,7 @@ export const mockDatabase: Resume = {
       ]
     },
     {
+      firstCommit: "2025-06-18",
       title: "DevLift",
       shortDescription: "Web App for Student and Startups Collaboration",
       websiteName: "devlift.ph",
@@ -97,6 +104,7 @@ export const mockDatabase: Resume = {
       ]
     },
     {
+      firstCommit: "2025-08-02",
       title: "CODAX Community",
       shortDescription: "Tech Education & Career Guidance Platform",
       websiteName: "https://codax-x-cite.vercel.app/",
@@ -110,6 +118,7 @@ export const mockDatabase: Resume = {
       ]
     },
     {
+      firstCommit: "2025-01-06",
       title: "Distraction Blocker",
       shortDescription: "Chrome Extension for Focus Enhancement",
       videoLink: "https://www.facebook.com/go.mattykun/videos/482016564959171",
@@ -123,6 +132,7 @@ export const mockDatabase: Resume = {
       ]
     },
     {
+      firstCommit: "2025-03-24",
       title: "Hotel Reservation System",
       shortDescription: "Console-Based Hotel Booking Management System",
       subtitle: "Project Repository: [GitHub Link]",
@@ -135,6 +145,7 @@ export const mockDatabase: Resume = {
       ]
     },
     {
+      firstCommit: "2026-03-05",
       title: "Smart Energy Saving Room System",
       shortDescription: "Arduino-Based Intelligent Energy Conservation System",
       subtitle: "Project Repository: [GitHub Link]",

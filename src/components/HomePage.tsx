@@ -1,10 +1,10 @@
 import {Sticker} from './Sticker'
+import {ProjectTimeline} from './ProjectTimeline'
+import {SkillIcon} from './SkillIcon'
 import {GithubActivity} from './GithubActivity'
 import type { Resume } from '../domain/entities/Resume'
 import { useState, type RefObject } from 'react'
 import { getSocialIcon } from '../utils/icons'
-import portrait from '../assets/profile_suit.jpg'
-import { useProfileImage } from '../hooks/useProfileImage'
 
 interface Props {
   resumeData: Resume
@@ -18,11 +18,10 @@ interface Props {
 }
 
 function Tags({items}:{items:string[]}){
-  return <div className="tags">{items.map(item=><span key={item}><small>{item.slice(0,2).toUpperCase()}</small>{item}</span>)}</div>
+  return <div className="tags">{items.map(item=><span key={item}><SkillIcon name={item}/>{item}</span>)}</div>
 }
 
 export function HomePage({resumeData:data,expandedProjects,onToggleProject,onNavigate,onSelectCert,galleryRef,scrollGallery,setIsProjectModalOpen}:Props){
-  const image=useProfileImage()
   const [hour]=useState(()=>new Date().getHours())
   const school=data.experience?.[0]
   const socials=[...(data.socials??[]),{platform:'Email',link:'mailto:'+data.email},{platform:'Calendar',link:'https://cal.com/matthewvargas'}]
@@ -31,23 +30,22 @@ export function HomePage({resumeData:data,expandedProjects,onToggleProject,onNav
       <h2>Experience</h2>
       <div className="inset">
         <div className="org">
-          <b className="tile alpha">A</b>
+          <img className="alpha-logo" src="https://www.alphaexplora.com/assets/alpha-logo-white-D15IaKOq.png" alt="Alphaexplora" width="40" height="40"/>
           <div><a href={data.linkedin}>Alphaexplora Information Technology Services</a>
-            <strong>Intern</strong><time>Event management &middot; Backend development</time>
+            <strong>Intern</strong>
           </div>
         </div>
         <ul>
-          <li>Reviewed the backend of an event management platform, tested existing features, and fixed issues in the application logic.</li>
-          <li>Worked on the database design for a microservice that handles tickets and bookings.</li>
+          <li>Worked on multiple projects, including an event management platform and a human resources information system (HRIS).</li>
+          <li>Reviewed backend logic and worked on the database design for ticketing and bookings in the event management platform.</li>
         </ul>
-        <Tags items={['Express','Backend development','Database design','Microservices','Quality assurance']}/>
+        <Tags items={['Express','Backend development','Database design','Microservices']}/>
       </div>
     </section>
     <section id="Work">
       <h2>Work</h2>
       <div className="inset">
-        <div className="folder"><Sticker kind="folder"/> <em>Projects</em></div>
-        {data.projects.map((p,i)=><div key={p.title}>
+        <ProjectTimeline projects={data.projects} renderProject={(p,i)=><div>
           <div className="workline">
             <button aria-expanded={expandedProjects.has(i)} onClick={()=>onToggleProject(i)}><strong>{p.title}</strong><span>{p.shortDescription}</span><small>{expandedProjects.has(i)?'−':'↗'}</small></button>
             {p.repositoryLink && <a aria-label={p.title+' GitHub'} href={p.repositoryLink}>{getSocialIcon('GitHub')}</a>}
@@ -55,7 +53,7 @@ export function HomePage({resumeData:data,expandedProjects,onToggleProject,onNav
             {p.videoLink && <a aria-label={'Watch '+p.title} href={p.videoLink}>▷</a>}
           </div>
           {expandedProjects.has(i)&&<p className="detail">{p.description}</p>}
-        </div>)}
+        </div>}/>
         <button className="more" onClick={()=>onNavigate('projects')}>All projects →</button>
       </div>
     </section>
@@ -80,7 +78,7 @@ export function HomePage({resumeData:data,expandedProjects,onToggleProject,onNav
       {data.skillCategories.map((c,i)=><div key={c.title} className="stackline"><strong><code>0{i+1}</code> {c.title}</strong><Tags items={c.skills}/></div>)}
     </section>
     <section id="Contact"><div className="mascots">
-      <img className="face" src={image.isHoveredProfile?image.avatarUrl:portrait} alt={data.name} onClick={image.handleProfileClick} onMouseEnter={image.handleMouseEnter} onMouseLeave={image.handleMouseLeave}/>
+      <img className="face" src="/avatar.png" alt={data.name}/>
       <span className="star" aria-hidden="true">&#9733;</span></div>
       <h2>Good {hour<12?'morning':hour<18?'afternoon':'evening'} !</h2>
       <ul>
@@ -93,7 +91,7 @@ export function HomePage({resumeData:data,expandedProjects,onToggleProject,onNav
     <section id="Activity">
       <h2>Activity</h2><GithubActivity profile={data.github}/>
       <div className="inset">
-        
+
         <div className="gallery-wrapper">
           <button className="gallery-arrow left" onClick={()=>scrollGallery('left')} aria-label="Previous photos">←</button>
           <div className="gallery-container" ref={galleryRef}>{data.gallery?.map((src,i)=><img key={src} className="gallery-img" loading="lazy" src={src} alt={'Gallery '+(i+1)}/>)}</div>

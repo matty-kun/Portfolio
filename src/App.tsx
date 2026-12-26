@@ -6,7 +6,6 @@ import type { Resume } from './domain/entities/Resume';
 import { dbService } from './supabaseClient';
 import { useResumeContext } from './context/ResumeContext';
 import { useTheme } from './hooks/useTheme';
-import { useCursor } from './hooks/useCursor';
 import { useGalleryScroll } from './hooks/useGalleryScroll';
 import { useInquiryForm } from './hooks/useInquiryForm';
 import { useAdmin } from './hooks/useAdmin';
@@ -49,7 +48,6 @@ function App() {
   });
 
   const { theme, toggleTheme } = useTheme();
-  const { cursorDotRef, cursorRingRef } = useCursor([currentPage, resumeData]);
   const { galleryRef, scrollGallery } = useGalleryScroll(
     !!(resumeData?.gallery?.length)
   );
@@ -136,8 +134,6 @@ function App() {
           {...admin}
           onLogout={() => { admin.setIsAdmin(false); setCurrentPage('home'); }}
         />
-        <div className="cursor-dot" ref={cursorDotRef} />
-        <div className="cursor-ring" ref={cursorRingRef} />
       </>
     );
   }
@@ -223,9 +219,6 @@ function App() {
         onSubmit={(e) => { admin.handleAdminLogin(e); if (admin.isAdmin) setCurrentPage('admin'); }}
       />
 
-      {/* Custom cursor */}
-      <div className="cursor-dot" ref={cursorDotRef} />
-      <div className="cursor-ring" ref={cursorRingRef} />
     </>
   );
 }

@@ -41,7 +41,7 @@ export function AdminPage({
         {/* Header */}
         <div className="dashboard-header">
           <h3 className="dashboard-title">⚙️ Dashboard</h3>
-          <button onClick={onLogout} className="schedule-call-btn dashboard-logout-btn" style={{ cursor: 'none' }}>
+          <button onClick={onLogout} className="schedule-call-btn dashboard-logout-btn">
             🔒 Log Out
           </button>
         </div>
@@ -53,7 +53,7 @@ export function AdminPage({
               <button
                 key={tab}
                 onClick={() => setAdminActiveTab(tab)}
-                style={{ background: adminActiveTab === tab ? 'var(--accent)' : 'transparent', color: adminActiveTab === tab ? '#fff' : 'var(--text-primary)', border: '1px solid var(--border-color)', padding: '0.5rem 1rem', fontSize: '0.9rem', cursor: 'none', fontWeight: 600 }}
+                style={{ background: adminActiveTab === tab ? 'var(--accent)' : 'transparent', color: adminActiveTab === tab ? '#fff' : 'var(--text-primary)', border: '1px solid var(--border-color)', padding: '0.5rem 1rem', fontSize: '0.9rem', fontWeight: 600 }}
               >
                 {tab === 'active'
                   ? `Active Briefs (${submittedProjects.filter(p => p.status !== 'Archived').length})`
@@ -64,7 +64,7 @@ export function AdminPage({
           <button
             onClick={() => setIsAddLeadOpen(true)}
             className="schedule-call-btn"
-            style={{ cursor: 'none', display: 'flex', alignItems: 'center', gap: '0.4rem' }}
+            style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             Add Lead
@@ -123,7 +123,7 @@ export function AdminPage({
 
                         {/* Details */}
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem 1.5rem', fontSize: '0.85rem', color: 'var(--text-secondary)', paddingBottom: '0.5rem', borderBottom: '1px solid var(--border-color)' }}>
-                          <span>📧 <strong><a href={`mailto:${proj.email}`} style={{ color: 'var(--text-primary)', cursor: 'none', textDecoration: 'none' }} onMouseEnter={e => (e.currentTarget.style.color = 'var(--accent)')} onMouseLeave={e => (e.currentTarget.style.color = 'var(--text-primary)')}>{proj.email}</a></strong></span>
+                          <span>📧 <strong><a href={`mailto:${proj.email}`} style={{ color: 'var(--text-primary)', textDecoration: 'none' }} onMouseEnter={e => (e.currentTarget.style.color = 'var(--accent)')} onMouseLeave={e => (e.currentTarget.style.color = 'var(--text-primary)')}>{proj.email}</a></strong></span>
                           <span>Company: <strong style={{ color: 'var(--text-primary)' }}>{proj.business}</strong></span>
                           <span>Team: <strong style={{ color: 'var(--text-primary)' }}>{proj.teamSize}</strong></span>
                           <span>Budget: <strong style={{ color: 'var(--text-primary)' }}>{proj.budget}</strong></span>
@@ -145,7 +145,7 @@ export function AdminPage({
                         <div style={{ padding: '0.75rem 1rem', background: 'var(--bg-primary)', border: '1px solid var(--border-color)' }}>
                           <button
                             onClick={() => toggleExpandedHistory(proj.id)}
-                            style={{ background: 'transparent', border: 'none', padding: 0, width: '100%', textAlign: 'left', display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'none', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}
+                            style={{ background: 'transparent', border: 'none', padding: 0, width: '100%', textAlign: 'left', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}
                           >
                             <span>📜 Status History Timeline ({history.length})</span>
                             <span style={{ transition: 'transform 0.2s ease', transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)' }}>▼</span>
@@ -179,10 +179,10 @@ export function AdminPage({
                             </select>
                           </div>
                           <div style={{ display: 'flex', gap: '0.5rem' }}>
-                            <button onClick={() => handleAdminArchive(proj.id)} style={{ background: 'transparent', border: '1px solid var(--border-color)', color: 'var(--text-secondary)', padding: '0.3rem 0.75rem', fontSize: '0.75rem', cursor: 'none' }}>
+                            <button onClick={() => handleAdminArchive(proj.id)} style={{ background: 'transparent', border: '1px solid var(--border-color)', color: 'var(--text-secondary)', padding: '0.3rem 0.75rem', fontSize: '0.75rem' }}>
                               {proj.status === 'Archived' ? 'Unarchive' : 'Archive'}
                             </button>
-                            <button onClick={() => handleAdminDelete(proj.id)} style={{ background: 'transparent', border: '1px solid rgba(255, 0, 0, 0.3)', color: 'rgba(255, 0, 0, 0.7)', padding: '0.3rem 0.75rem', fontSize: '0.75rem', cursor: 'none' }}>
+                            <button onClick={() => handleAdminDelete(proj.id)} style={{ background: 'transparent', border: '1px solid rgba(255, 0, 0, 0.3)', color: 'rgba(255, 0, 0, 0.7)', padding: '0.3rem 0.75rem', fontSize: '0.75rem' }}>
                               Delete
                             </button>
                           </div>
@@ -211,11 +211,11 @@ export function AdminPage({
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
                   <label style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Contact Name</label>
-                  <input className="form-input" type="text" placeholder="e.g. Juan dela Cruz" value={leadName} onChange={e => setLeadName(e.target.value)} style={{ cursor: 'none' }} />
+                  <input className="form-input" type="text" placeholder="e.g. Juan dela Cruz" value={leadName} onChange={e => setLeadName(e.target.value)} />
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
                   <label style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Email <span style={{ color: 'var(--accent)' }}>*</span></label>
-                  <input className="form-input" type="email" placeholder="their@email.com" value={leadEmail} onChange={e => { setLeadEmail(e.target.value); setLeadEmailError(''); }} style={{ cursor: 'none', borderColor: leadEmailError ? 'rgba(255,80,80,0.6)' : undefined }} required />
+                  <input className="form-input" type="email" placeholder="their@email.com" value={leadEmail} onChange={e => { setLeadEmail(e.target.value); setLeadEmailError(''); }} style={{ borderColor: leadEmailError ? 'rgba(255,80,80,0.6)' : undefined }} required />
                   {leadEmailError && <span style={{ fontSize: '0.75rem', color: 'rgba(255,80,80,0.9)' }}>{leadEmailError}</span>}
                 </div>
               </div>
@@ -223,14 +223,14 @@ export function AdminPage({
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
                   <label style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Business Type</label>
-                  <select className="form-select" value={leadBusiness} onChange={e => setLeadBusiness(e.target.value)} style={{ cursor: 'none' }}>
+                  <select className="form-select" value={leadBusiness} onChange={e => setLeadBusiness(e.target.value)}>
                     <option value="">— Select —</option>
                     {['Individual / Freelancer', 'Retail / Local Business', 'E-Commerce Brand', 'Service-Based Business', 'Startup / Agency', 'Government / NGO'].map(o => <option key={o}>{o}</option>)}
                   </select>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
                   <label style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>What to Build</label>
-                  <select className="form-select" value={leadType} onChange={e => setLeadType(e.target.value)} style={{ cursor: 'none' }}>
+                  <select className="form-select" value={leadType} onChange={e => setLeadType(e.target.value)}>
                     <option value="">— Select —</option>
                     {['Web Application', 'Mobile App', 'E-Commerce Store', 'Internal Tool / Dashboard', 'Landing Page / Portfolio', 'API / Backend System'].map(o => <option key={o}>{o}</option>)}
                   </select>
@@ -240,14 +240,14 @@ export function AdminPage({
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
                   <label style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Team Size</label>
-                  <select className="form-select" value={leadTeamSize} onChange={e => setLeadTeamSize(e.target.value)} style={{ cursor: 'none' }}>
+                  <select className="form-select" value={leadTeamSize} onChange={e => setLeadTeamSize(e.target.value)}>
                     <option value="">— Select —</option>
                     {['Solo (1)', 'Small (2–5)', 'Medium (6–20)', 'Large (20+)'].map(o => <option key={o}>{o}</option>)}
                   </select>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
                   <label style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Est. Budget</label>
-                  <select className="form-select" value={leadBudget} onChange={e => setLeadBudget(e.target.value)} style={{ cursor: 'none' }}>
+                  <select className="form-select" value={leadBudget} onChange={e => setLeadBudget(e.target.value)}>
                     <option value="">— Select —</option>
                     {['Under ₱10,000', '₱10,000 – ₱30,000', '₱30,000 – ₱80,000', '₱80,000 – ₱200,000', '₱200,000+'].map(o => <option key={o}>{o}</option>)}
                   </select>
@@ -257,23 +257,23 @@ export function AdminPage({
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
                   <label style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Preferred Contact</label>
-                  <select className="form-select" value={leadContact} onChange={e => setLeadContact(e.target.value)} style={{ cursor: 'none' }}>
+                  <select className="form-select" value={leadContact} onChange={e => setLeadContact(e.target.value)}>
                     <option value="">— Select —</option>
                     {['Email', 'Discord', 'WhatsApp', 'Telegram', 'Facebook Messenger', 'Phone / SMS'].map(o => <option key={o}>{o}</option>)}
                   </select>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
                   <label style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Meeting / Lead Date</label>
-                  <input className="form-input" type="date" value={leadMeetingDate} onChange={e => setLeadMeetingDate(e.target.value)} style={{ cursor: 'none' }} />
+                  <input className="form-input" type="date" value={leadMeetingDate} onChange={e => setLeadMeetingDate(e.target.value)} />
                 </div>
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
                 <label style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Discovery Notes</label>
-                <textarea className="form-input" placeholder="What problems did they mention? Any specifics from the meeting..." rows={3} value={leadNotes} onChange={e => setLeadNotes(e.target.value)} style={{ cursor: 'none', resize: 'vertical', fontFamily: 'inherit', fontSize: '0.9rem' }} />
+                <textarea className="form-input" placeholder="What problems did they mention? Any specifics from the meeting..." rows={3} value={leadNotes} onChange={e => setLeadNotes(e.target.value)} style={{ resize: 'vertical', fontFamily: 'inherit', fontSize: '0.9rem' }} />
               </div>
 
-              <button type="submit" className="email-me-btn" style={{ marginTop: '0.5rem', width: '100%', justifyContent: 'center', cursor: 'none', fontSize: '0.95rem', padding: '0.75rem' }}>
+              <button type="submit" className="email-me-btn" style={{ marginTop: '0.5rem', width: '100%', justifyContent: 'center', fontSize: '0.95rem', padding: '0.75rem' }}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 Log This Lead
               </button>

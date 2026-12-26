@@ -1,3 +1,4 @@
+import {ProjectTimeline} from './ProjectTimeline'
 import type { Project } from '../domain/entities/Resume';
 
 interface Props {
@@ -93,8 +94,8 @@ export function ProjectsPage({ projects, expandedProjects, onToggle, onBack }: P
 
       <h3 className="section-title">All Projects</h3>
 
-      <div className="projects-grid" style={{ marginTop: '2rem' }}>
-        {projects.map((project, index) => (
+
+        <ProjectTimeline projects={projects} renderProject={(project, index) => (
           <ProjectCard
             key={index}
             project={project}
@@ -102,8 +103,7 @@ export function ProjectsPage({ projects, expandedProjects, onToggle, onBack }: P
             isExpanded={expandedProjects.has(index)}
             onToggle={onToggle}
           />
-        ))}
-      </div>
+        )}/>
     </section>
   );
 }

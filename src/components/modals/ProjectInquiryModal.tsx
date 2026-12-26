@@ -47,14 +47,14 @@ export function ProjectInquiryModal({
                 target="_blank"
                 rel="noopener noreferrer"
                 className="schedule-call-btn"
-                style={{ width: '100%', justifyContent: 'center', cursor: 'none', textDecoration: 'none' }}
+                style={{ width: '100%', justifyContent: 'center', textDecoration: 'none' }}
                 onClick={() => { handleCloseModal(); setIsDashboardOpen(true); }}
               >
                 📅 BOOK DISCOVERY CALL &rarr;
               </a>
               <button
                 onClick={() => { handleCloseModal(); setIsDashboardOpen(true); }}
-                style={{ background: 'transparent', border: '1px solid var(--border-color)', color: 'var(--text-secondary)', padding: '0.6rem', fontSize: '0.85rem', width: '100%', cursor: 'none', fontWeight: 600 }}
+                style={{ background: 'transparent', border: '1px solid var(--border-color)', color: 'var(--text-secondary)', padding: '0.6rem', fontSize: '0.85rem', width: '100%', fontWeight: 600 }}
               >
                 🚀 Open Client Hub Dashboard
               </button>
@@ -218,7 +218,7 @@ export function ProjectInquiryModal({
               {/* Navigation */}
               <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.5rem' }}>
                 {formStep > 1 && (
-                  <button type="button" onClick={handlePrevStep} className="schedule-call-btn" style={{ flex: 1, justifyContent: 'center', cursor: 'none', background: 'transparent', border: '1px solid var(--border-color)', color: 'var(--text-primary)' }}>
+                  <button type="button" onClick={handlePrevStep} className="schedule-call-btn" style={{ flex: 1, justifyContent: 'center', background: 'transparent', border: '1px solid var(--border-color)', color: 'var(--text-primary)' }}>
                     &larr; Back
                   </button>
                 )}
@@ -227,7 +227,7 @@ export function ProjectInquiryModal({
                     Next Step &rarr;
                   </button>
                 ) : (
-                  <button type="submit" className="schedule-call-btn" style={{ flex: 2, justifyContent: 'center', cursor: 'none' }}>
+                  <button type="submit" className="schedule-call-btn" style={{ flex: 2, justifyContent: 'center' }}>
                     Submit Brief &rarr;
                   </button>
                 )}
