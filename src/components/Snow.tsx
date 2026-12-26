@@ -7,6 +7,7 @@ function snowfall(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, redu
   const flakes: (Particle & { kickX:number, kickY:number })[] = []
   const spray: Particle[] = []
   const banks = new Map<Element, number[]>()
+  const radii = new WeakMap<Element, number>()
   let width = 0, height = 0, frame = 0, last = performance.now()
   const random = Math.random
 
@@ -16,7 +17,7 @@ function snowfall(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, redu
     const scale = Math.min(devicePixelRatio, 2)
     canvas.width = width * scale
     canvas.height = height * scale
-    ctx.scale(scale, scale)
+    ctx.setTransform(scale, 0, 0, scale, 0, 0)
     flakes.length = 0
     for (let i = 0; i < Math.min(160, width * height / (reduced ? 32000 : 13500)); i++) {
       const radius = 0.6 + random() ** 2 * 2
@@ -93,38 +94,37 @@ function snowfall(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, redu
   function redraw() {
     if (!frame) frame = requestAnimationFrame(draw)
   }
-  function draw(now:number) {
-    frame = 0
-    redraw()
-    if (now-last<1000/(reduced ? 24 : 45)) return
-    const dt = Math.min(0.08,(now-last)/1000)
-    last = now
+  function render(now:number, syncOnly:boolean) {
+    const dt = syncOnly ? 0 : Math.min(0.05,(now-last)/1000)
+    if (!syncOnly) last = now
     ctx.clearRect(0,0,width,height)
     const dark = document.documentElement.classList.contains('dark')
     const ice = dark ? '#f8fcff' : '#94bce1'
     ctx.fillStyle = ice
     for (const f of flakes) {
-      // Use one impulse per frame even when a swipe produces many samples.
-      let distance = 64, dx = 0, dy = 0
-      for (const p of strokes) {
-        const d = Math.hypot(f.x-p.x,f.y-p.y)
-        if (d < distance) {
-          distance = d
-          dx = f.x-p.x
-          dy = f.y-p.y
+      if (!syncOnly) {
+        // Use one impulse per frame even when a swipe produces many samples.
+        let distance = 64, dx = 0, dy = 0
+        for (const p of strokes) {
+          const d = Math.hypot(f.x-p.x,f.y-p.y)
+          if (d < distance) {
+            distance = d
+            dx = f.x-p.x
+            dy = f.y-p.y
+          }
         }
+        if (distance < 64) {
+          const force = (1-distance/64)*(reduced ? 200 : 340)
+          f.kickX = force*(distance > 1 ? dx/distance : Math.cos(f.vx))
+          f.kickY = force*(dy/Math.max(1,distance)-0.45)
+        }
+        f.x += f.kickX*dt
+        f.y += (f.vy+f.kickY)*dt
+        f.kickX *= Math.exp(-5*dt)
+        f.kickY *= Math.exp(-5*dt)
+        f.x = (f.x+dt*(6+12*Math.sin(now/1600+f.vx))+width)%width
+        if (f.y>height) { f.kickX=f.kickY=0; f.y=-3; f.x=random()*width }
       }
-      if (distance < 64) {
-        const force = (1-distance/64)*(reduced ? 200 : 340)
-        f.kickX = force*(distance > 1 ? dx/distance : Math.cos(f.vx))
-        f.kickY = force*(dy/Math.max(1,distance)-0.45)
-      }
-      f.x += f.kickX*dt
-      f.y += (f.vy+f.kickY)*dt
-      f.kickX *= Math.exp(-5*dt)
-      f.kickY *= Math.exp(-5*dt)
-      f.x = (f.x+dt*(6+12*Math.sin(now/1600+f.vx))+width)%width
-      if (f.y>height) { f.kickX=f.kickY=0; f.y=-3; f.x=random()*width }
       dot(f)
     }
     ctx.globalAlpha = 1
@@ -140,8 +140,13 @@ function snowfall(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, redu
     // Each label and icon has its own outline, separated by a transparent gap.
     for (const el of document.querySelectorAll('.shortcuts span, .shortcuts i, .networks a, .signature div > a, .mobile-menu button')) {
       const rect = el.getBoundingClientRect()
-      if (!rect.width || rect.top<0 || rect.top>=height) continue
-      const radius = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, rect.height/2, rect.width/2)
+      if (!rect.width || rect.top < -16 || rect.top > height + 16) continue
+      let cssRadius = radii.get(el)
+      if (cssRadius === undefined) {
+        cssRadius = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0
+        radii.set(el, cssRadius)
+      }
+      const radius = Math.min(cssRadius, rect.height/2, rect.width/2)
       const inset = Math.max(4, radius * 0.55)
       if (rect.width <= inset*2) continue
       ctx.save()
@@ -151,26 +156,39 @@ function snowfall(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, redu
       bank(el,rect.left+inset,rect.top+2,rect.width-2*inset,dt)
       ctx.restore()
     }
-    strokes.length = 0
+    if (!syncOnly) strokes.length = 0
     for (let i=spray.length-1; i>=0; i--) {
       const p = spray[i]
-      p.x += p.vx*dt
-      p.vy += 510*dt
-      p.y += p.vy*dt
-      p.life -= dt*1.35
+      if (!syncOnly) {
+        p.x += p.vx*dt
+        p.vy += 510*dt
+        p.y += p.vy*dt
+        p.life -= dt*1.35
+      }
       if (p.life<=0 || p.y>height) spray.splice(i,1)
       else dot(p)
     }
   }
+  function draw(now:number) {
+    frame = 0
+    redraw()
+    if (reduced && now-last<1000/30) return
+    render(now, false)
+  }
+  function onScroll() {
+    render(performance.now(), true)
+  }
   resize()
   redraw()
   window.addEventListener('resize',resize)
+  window.addEventListener('scroll',onScroll,{passive:true})
   window.addEventListener('touchmove',touchBrush,{passive:true})
   window.addEventListener('pointermove',brush,{passive:true})
   window.addEventListener('pointerdown',brush,{passive:true})
   return () => {
     cancelAnimationFrame(frame)
     window.removeEventListener('resize',resize)
+    window.removeEventListener('scroll',onScroll)
     window.removeEventListener('touchmove',touchBrush)
     window.removeEventListener('pointermove',brush)
     window.removeEventListener('pointerdown',brush)
