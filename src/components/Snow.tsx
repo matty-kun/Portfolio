@@ -109,9 +109,19 @@ function snowfall(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, movi
     ctx.fillStyle = shade
     bank(canvas,0,height,width,dt)
     ctx.fillStyle = ice
-    for (const el of document.querySelectorAll('.shortcuts a, .networks a, .signature div > a, .mobile-menu button')) {
+    // Each label and icon has its own outline, separated by a transparent gap.
+    for (const el of document.querySelectorAll('.shortcuts span, .shortcuts i, .networks a, .signature div > a, .mobile-menu button')) {
       const rect = el.getBoundingClientRect()
-      if (rect.width && rect.top>=0 && rect.top<height) bank(el,rect.left+4,rect.top+1,rect.width-8,dt)
+      if (!rect.width || rect.top<0 || rect.top>=height) continue
+      const radius = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, rect.height/2, rect.width/2)
+      const inset = Math.max(4, radius * 0.55)
+      if (rect.width <= inset*2) continue
+      ctx.save()
+      ctx.beginPath()
+      ctx.roundRect(rect.left,rect.top,rect.width,rect.height,radius)
+      ctx.clip()
+      bank(el,rect.left+inset,rect.top+6,rect.width-2*inset,dt)
+      ctx.restore()
     }
     strokes.length = 0
     for (let i=spray.length-1; i>=0; i--) {
