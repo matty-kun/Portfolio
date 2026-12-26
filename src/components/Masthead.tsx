@@ -38,7 +38,7 @@ function Wave({theme}:{theme:string}) {
       const logo=mark.getBoundingClientRect()
       const cx=logo.left+logo.width/2-bounds.left
       const cy=logo.top+logo.height/2-bounds.top
-      const radius=Math.min(20,logo.width*.5+4)
+      const radius=Math.min(13,logo.width*.36+1.5)
       ctx!.clearRect(0,0,768,160)
       for (let x=0;x<256;x++) {
         const u=x/256
@@ -49,9 +49,9 @@ function Wave({theme}:{theme:string}) {
           // Carve out the wave itself, with a sparse fringe of checker cells.
           const dx=(x+.5)*bounds.width/256-cx
           const dy=(y+.5)*3*bounds.height/160-cy
-          if(Math.abs(dx)<radius+6 && Math.abs(dy)<radius+6){
+          if(Math.abs(dx)<radius+3 && Math.abs(dy)<radius+3){
             const distance=Math.hypot(dx,dy)
-            if(distance<radius+6*noise){
+            if(distance<radius+3*noise){
               ctx!.fillStyle=theme==='dark'?'#090a0d':'#fff'
               ctx!.fillRect(x*3,y*3,3,3)
               continue
