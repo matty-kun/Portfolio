@@ -1,3 +1,4 @@
+import { Snow } from './components/Snow'
 import { Signature } from './components/Details'
 import {Sticker} from './components/Sticker'
 import { Masthead } from './components/Masthead';
@@ -146,6 +147,7 @@ function App() {
   // ---------------------------------------------------------------------------
   return (
     <>
+      <Snow/>
       <main className="resume-container" style={{ position: 'relative' }}>
 
         <DotMargin side="left"/>
