@@ -5,7 +5,7 @@ import {Source} from './GithubActivity'
 
 const sections = ['Top','Experience','Work','Education','Socials','Stack','Contact','Activity','Certificates','Bookshelf','Visitors']
 
-function Wave() {
+function Wave({theme}:{theme:string}) {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const canvas = ref.current!
@@ -38,7 +38,7 @@ function Wave() {
           if(Math.abs(dx)<radius+9 && Math.abs(dy)<radius+9){
             const distance=Math.hypot(dx,dy)
             if(distance<radius+9*noise){
-              ctx!.fillStyle='#090a0d'
+              ctx!.fillStyle=theme==='dark'?'#090a0d':'#fff'
               ctx!.fillRect(x*3,y*3,3,3)
               continue
             }
@@ -58,7 +58,7 @@ function Wave() {
     if(motion.matches) window.addEventListener('scroll',restart,{passive:true})
     motion.addEventListener('change',restart)
     return ()=>{observer.disconnect();window.removeEventListener("scroll",restart);cancelAnimationFrame(frame);motion.removeEventListener('change',restart)}
-  },[])
+  },[theme])
   return <canvas id="Top" ref={ref} width="768" height="160" aria-hidden="true"/>
 }
 
@@ -85,7 +85,7 @@ export function Masthead({ theme,toggleTheme,home }: {
   },[home])
   const links=sections.filter(s=>s.toLowerCase().includes(query.trim().toLowerCase()))
   return <>
-    <Wave/>
+    <Wave theme={theme}/>
     <nav className="bar" onClick={e=>{if((e.target as Element).closest("a,button")) playTap()}} aria-label="Site navigation">
       <a href={home?'#Top':'/'} aria-label="Home" className="monogram"><img src="/m.svg?v=2" width="30" height="30" alt=""/></a>
       {home ? <div className="shortcuts">{[['Work','\u{1F4BC}'],['Certificates','\u{1F3C5}'],['Contact','\u{1F4AC}']].map(([label,icon])=>
