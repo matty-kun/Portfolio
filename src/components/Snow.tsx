@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 type Particle = { x:number, y:number, vx:number, vy:number, radius:number, life:number }
 
 function snowfall(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, reduced: boolean) {
-  const flakes: Particle[] = []
+  const flakes: (Particle & { kickX:number, kickY:number })[] = []
   const spray: Particle[] = []
   const banks = new Map<Element, number[]>()
   let width = 0, height = 0, frame = 0, last = performance.now()
@@ -20,7 +20,7 @@ function snowfall(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, redu
     flakes.length = 0
     for (let i = 0; i < Math.min(160, width * height / (reduced ? 32000 : 13500)); i++) {
       const radius = 0.6 + random() ** 2 * 2
-      flakes.push({x:random()*width, y:random()*height, vx:random()*6,
+      flakes.push({kickX:0,kickY:0,x:random()*width, y:random()*height, vx:random()*6,
         vy:(reduced ? 0.45 : 1)*(14+radius*18), radius, life:0.3+random()*0.6})
     }
   }
@@ -30,13 +30,22 @@ function snowfall(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, redu
   const strokes: {x:number,y:number}[] = []
   function brush(e: PointerEvent) {
     const x = e.clientX, y = e.clientY
-    if (previous && e.type === 'pointermove' && e.timeStamp-previous.time < 120) {
+    if (e.pointerType === 'touch' && e.type === 'pointermove') return
+    stroke(x,y,e.timeStamp,e.type === 'pointermove')
+  }
+  function stroke(x:number,y:number,time:number,drag:boolean) {
+    if (previous && drag && time-previous.time < 120) {
       const dx = previous.x-x, dy = previous.y-y
       const steps = Math.ceil(Math.hypot(dx,dy)/10)
       for (let i=1; i<steps; i++) strokes.push({x:x+dx*i/steps,y:y+dy*i/steps})
     }
     strokes.push({x,y})
-    previous = {x,y,time:e.timeStamp}
+    previous = {x,y,time}
+  }
+
+  function touchBrush(e: TouchEvent) {
+    const touch = e.touches[0]
+    if (touch) stroke(touch.clientX,touch.clientY,e.timeStamp,true)
   }
 
   function bank(el:Element, left:number, base:number, span:number, dt:number) {
@@ -63,9 +72,9 @@ function snowfall(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, redu
         if (Math.abs(dx)>22 || p.y<base-depth-(ground ? 32 : 19) || depth<0.3) continue
         const removed = depth*(1-(dx/22)**2)
         depth -= removed
-        for (let j=0; !reduced && j<removed/2 && spray.length<450; j++) {
+        for (let j=0; j<removed/(reduced ? 2 : 1.25) && spray.length<450; j++) {
           spray.push({x,y:base-depth-random()*removed,vx:dx*4+random()*100-50,
-            vy:-30-random()*105,radius:0.5+random()*1.3,life:1})
+            vy:-(reduced ? 55 : 85)-random()*95,radius:0.5+random()*1.3,life:1})
         }
       }
       depths[i] = depth + Math.max(0,cap-depth)*dt*0.055
@@ -95,9 +104,27 @@ function snowfall(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, redu
     const ice = dark ? '#f8fcff' : '#94bce1'
     ctx.fillStyle = ice
     for (const f of flakes) {
-      f.y += f.vy*dt
+      // Use one impulse per frame even when a swipe produces many samples.
+      let distance = 64, dx = 0, dy = 0
+      for (const p of strokes) {
+        const d = Math.hypot(f.x-p.x,f.y-p.y)
+        if (d < distance) {
+          distance = d
+          dx = f.x-p.x
+          dy = f.y-p.y
+        }
+      }
+      if (distance < 64) {
+        const force = (1-distance/64)*(reduced ? 200 : 340)
+        f.kickX = force*(distance > 1 ? dx/distance : Math.cos(f.vx))
+        f.kickY = force*(dy/Math.max(1,distance)-0.45)
+      }
+      f.x += f.kickX*dt
+      f.y += (f.vy+f.kickY)*dt
+      f.kickX *= Math.exp(-5*dt)
+      f.kickY *= Math.exp(-5*dt)
       f.x = (f.x+dt*(6+12*Math.sin(now/1600+f.vx))+width)%width
-      if (f.y>height) { f.y=-3; f.x=random()*width }
+      if (f.y>height) { f.kickX=f.kickY=0; f.y=-3; f.x=random()*width }
       dot(f)
     }
     ctx.globalAlpha = 1
@@ -138,11 +165,13 @@ function snowfall(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, redu
   resize()
   redraw()
   window.addEventListener('resize',resize)
+  window.addEventListener('touchmove',touchBrush,{passive:true})
   window.addEventListener('pointermove',brush,{passive:true})
   window.addEventListener('pointerdown',brush,{passive:true})
   return () => {
     cancelAnimationFrame(frame)
     window.removeEventListener('resize',resize)
+    window.removeEventListener('touchmove',touchBrush)
     window.removeEventListener('pointermove',brush)
     window.removeEventListener('pointerdown',brush)
     ctx.clearRect(0,0,width,height)
