@@ -1,3 +1,4 @@
+import { Snow } from './Snow'
 import {playTap,playSwitch} from '../utils/playTap'
 import { useEffect, useRef, useState } from 'react'
 import {Source} from './GithubActivity'
@@ -91,6 +92,7 @@ export function Masthead({ theme,toggleTheme,home }: {
         <a key={label} href={'#'+label} aria-label={label}><span>{label}</span><i aria-hidden="true">{icon}</i></a>)}</div> : <a href="/" aria-label="Back home">&larr;</a>}
       {home && <button onClick={open} aria-label="Open command palette"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>}
       <Source/>
+      <Snow theme={theme}/>
       <button onClick={event=>{
         event.stopPropagation()
         playSwitch(theme==="dark")

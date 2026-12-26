@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
+import { useEffect, useRef, useState } from 'react'
 
 type Particle = { x:number, y:number, vx:number, vy:number, radius:number, life:number }
 
-function snowfall(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
+function snowfall(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, moving = true) {
   const flakes: Particle[] = []
   const spray: Particle[] = []
   const banks = new Map<Element, number[]>()
@@ -16,6 +17,7 @@ function snowfall(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
     canvas.width = width * scale
     canvas.height = height * scale
     ctx.scale(scale, scale)
+    if (!moving) redraw()
     flakes.length = 0
     for (let i = 0; i < Math.min(160, width * height / 13500); i++) {
       const radius = 0.6 + random() ** 2 * 2
@@ -34,6 +36,7 @@ function snowfall(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
       const steps = Math.ceil(Math.hypot(dx,dy)/10)
       for (let i=1; i<steps; i++) strokes.push({x:x+dx*i/steps,y:y+dy*i/steps})
     }
+    if (!moving) redraw()
     strokes.push({x,y})
     previous = {x,y,time:e.timeStamp}
   }
@@ -62,7 +65,7 @@ function snowfall(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
         if (Math.abs(dx)>22 || p.y<base-depth-(ground ? 32 : 19) || depth<0.3) continue
         const removed = depth*(1-(dx/22)**2)
         depth -= removed
-        for (let j=0; j<removed/2 && spray.length<450; j++) {
+        for (let j=0; moving && j<removed/2 && spray.length<450; j++) {
           spray.push({x,y:base-depth-random()*removed,vx:dx*4+random()*100-50,
             vy:-30-random()*105,radius:0.5+random()*1.3,life:1})
         }
@@ -80,10 +83,14 @@ function snowfall(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
     ctx.arc(p.x,p.y,p.radius,0,Math.PI*2)
     ctx.fill()
   }
+  function redraw() {
+    if (!frame) frame = requestAnimationFrame(draw)
+  }
   function draw(now:number) {
-    frame = requestAnimationFrame(draw)
-    if (now-last<1000/45) return
-    const dt = Math.min(0.06,(now-last)/1000)
+    frame = 0
+    if (moving) redraw()
+    if (moving && now-last<1000/45) return
+    const dt = moving ? Math.min(0.06,(now-last)/1000) : 0
     last = now
     ctx.clearRect(0,0,width,height)
     const dark = document.documentElement.classList.contains('dark')
@@ -118,12 +125,14 @@ function snowfall(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
     }
   }
   resize()
-  frame = requestAnimationFrame(draw)
+  redraw()
+  if (!moving) window.addEventListener('scroll',redraw,{passive:true})
   window.addEventListener('resize',resize)
   window.addEventListener('pointermove',brush,{passive:true})
   window.addEventListener('pointerdown',brush,{passive:true})
   return () => {
     cancelAnimationFrame(frame)
+    window.removeEventListener('scroll',redraw)
     window.removeEventListener('resize',resize)
     window.removeEventListener('pointermove',brush)
     window.removeEventListener('pointerdown',brush)
@@ -131,21 +140,36 @@ function snowfall(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
   }
 }
 
-export function Snow() {
+export function Snow({theme}:{theme:string}) {
   const ref = useRef<HTMLCanvasElement>(null)
+  const [motion] = useState(()=>matchMedia('(prefers-reduced-motion: reduce)'))
+  const [moving,setMoving] = useState(()=>{
+    const saved = localStorage.getItem('snow-motion')
+    return saved === null ? !motion.matches : saved === 'on'
+  })
+  useEffect(()=>{
+    function followSystem() {
+      localStorage.removeItem('snow-motion')
+      setMoving(!motion.matches)
+    }
+    motion.addEventListener('change',followSystem)
+    return ()=>motion.removeEventListener('change',followSystem)
+  },[motion])
   useEffect(()=>{
     const canvas = ref.current
     const ctx = canvas?.getContext('2d')
-    if (!canvas || !ctx) return
-    const motion = matchMedia('(prefers-reduced-motion: reduce)')
-    let stop: (()=>void) | undefined
-    function update() {
-      stop?.()
-      stop = motion.matches ? undefined : snowfall(canvas!,ctx!)
-    }
-    update()
-    motion.addEventListener('change',update)
-    return ()=>{ stop?.(); motion.removeEventListener('change',update) }
-  },[])
-  return <canvas ref={ref} aria-hidden="true" style={{position:'fixed', inset:0, width:'100%', height:'100%', pointerEvents:'none', zIndex:46}}/>
+    if (canvas && ctx) return snowfall(canvas,ctx,moving)
+  },[moving,theme])
+  const label = moving ? 'Pause snowfall' : 'Start snowfall'
+  return <>
+    <button type="button" title={label} aria-label={label} onClick={()=>{
+      localStorage.setItem('snow-motion',moving?'off':'on')
+      setMoving(!moving)
+    }}>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={moving?'#9edaff':'currentColor'} strokeWidth="1.7" strokeLinecap="round">
+        {[0,60,120].map(angle=><path key={angle} transform={'rotate('+angle+' 12 12)'} d="M12 2v20M9 4l3 3 3-3M9 20l3-3 3 3"/>)}
+      </svg>
+    </button>
+    {createPortal(<canvas ref={ref} aria-hidden="true" style={{position:'fixed', inset:0, width:'100%', height:'100%', pointerEvents:'none', zIndex:46}}/>, document.body)}
+  </>
 }
