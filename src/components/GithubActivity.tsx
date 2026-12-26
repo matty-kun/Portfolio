@@ -56,7 +56,7 @@ export function GithubActivity({profile}:{profile:string}){
   const labels=['Contributions','Current streak','Longest streak','Public repos','Stars']
   const values=[stats?.total,stats?.current,stats?.longest,repos?.length,repos?.reduce((n,r)=>n+r.stargazers_count,0)]
   return <div className="inset github">
-    <div className="gh-title"><a href={profile}>{getSocialIcon('GitHub')} GitHub</a>
+    <div className="gh-title"><a target="_blank" rel="noopener noreferrer" href={profile}>{getSocialIcon('GitHub')} GitHub</a>
       <button onClick={()=>dialog.current?.showModal()}>GitHub Wrapped 2026</button>
     </div>
     <div className="metrics">{labels.map((label,i)=><div key={label}><code>{label}</code><strong>{values[i]?.toLocaleString()??'—'}</strong></div>)}</div>
@@ -67,7 +67,7 @@ export function GithubActivity({profile}:{profile:string}){
           style={{gridRowStart:i===0?new Date(date).getUTCDay()+1:undefined}}
           data-level={count===0?0:count<4?1:count<8?2:count<13?3:4}>{count||''}</span>)}</div>
       </div>)}
-    </div>:<a href={profile}>{calendar===undefined?'Loading contributions…':'View contributions on GitHub ↗'}</a>}
+    </div>:<a target="_blank" rel="noopener noreferrer" href={profile}>{calendar===undefined?'Loading contributions…':'View contributions on GitHub ↗'}</a>}
     <dialog className="jump wrap" ref={dialog} aria-label="GitHub year wrap">
       <button onClick={()=>dialog.current?.close()} aria-label="Close year wrap">×</button>
       <a href="/wrapped-2026.png" target="_blank" rel="noreferrer">

@@ -10,9 +10,9 @@ function ProjectRow({project}: {project: Project}) {
       <strong>{title}</strong>
       <span>{shortDescription || subtitle}</span>
     </div>
-    {repositoryLink && <a aria-label={title+' GitHub'} href={repositoryLink}>{getSocialIcon('GitHub')}</a>}
-    {liveUrl && <a aria-label={'Visit '+title} href={liveUrl}>&#8599;</a>}
-    {videoLink && <a aria-label={'Watch '+title} href={videoLink}>&#9655;</a>}
+    {repositoryLink && <a target="_blank" rel="noopener noreferrer" aria-label={title+' GitHub'} href={repositoryLink}>{getSocialIcon('GitHub')}</a>}
+    {liveUrl && <a target="_blank" rel="noopener noreferrer" aria-label={'Visit '+title} href={liveUrl}>&#8599;</a>}
+    {videoLink && <a target="_blank" rel="noopener noreferrer" aria-label={'Watch '+title} href={videoLink}>&#9655;</a>}
   </div>
 }
 

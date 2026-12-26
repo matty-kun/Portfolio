@@ -207,6 +207,7 @@ export const mockDatabase: Resume = {
     }
   ],
   extras: [
+    { title: "Alphaexplora Inc. - Internship Certificate of Completion", link: "/certs/VARGAS_COC.pdf" },
     { title: "Philippine Startup Challenge X", link: "/certs/Philippine Startup Challenge.png" },
     { title: "NDMC-PSITS 2024", link: "/certs/NDMC-PSITS 2024.png" },
     { title: "Codechum - Nat'l Programming Challenge 2025", link: "/certs/Codechum Certificate_page-0001.jpg" },

@@ -29,7 +29,12 @@ export function CertificatesPage({ extras, selectedIndex, onSelect, onBack }: Pr
       <div className="certificates-layout" style={{ marginTop: '2rem' }}>
         <div className="certificates-viewer">
           <div className="certificate-display-frame" style={{ minHeight: '350px' }}>
-            {isExternalUrl(cert?.link) ? (
+            {typeof cert?.link==='string' && cert.link.endsWith('.pdf') ? (
+              <div style={{width:'100%'}}>
+                <iframe title={cert.title} src={cert.link} style={{width:'100%',height:'60vh',border:0}}/>
+                <a href={cert.link} target="_blank" rel="noopener noreferrer">Open certificate (PDF) &#8599;</a>
+              </div>
+            ) : isExternalUrl(cert?.link) ? (
               <div style={{ textAlign: 'center', padding: '2rem' }}>
                 <p style={{ marginBottom: '1.5rem', color: 'var(--text-primary)', fontSize: '1.1rem' }}>
                   This certification is verified and hosted externally on freeCodeCamp.

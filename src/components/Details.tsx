@@ -4,6 +4,7 @@ import {getSocialIcon} from '../utils/icons'
 
 // Logo viewports in the original certificates, normalized to 540 units wide.
 const credentials = [
+  ['Internship Certificate of Completion','Alphaexplora Inc.',''],
   ['Philippine Startup Challenge X','DICT Region XII & DICT North Cotabato','189 9 27 27'],
   ['Programming Competition · TeknoPiyesta 2024','NDMC–PSITS','15 14 88 88'],
   ['National Programming Challenge 2025','CodeChum','222 7 23 23'],
@@ -18,6 +19,10 @@ export function Credentials({items,select}:{items:Resume['extras'],select:(i:num
     <div className="credentials">{items.slice(0,all?items.length:4).map(({link,title},i)=>{
       const [name,issuer,box]=credentials[i]??[title]
       const file=Array.isArray(link)?link[0]:link
+      if(file?.endsWith('.pdf')) return <a target="_blank" rel="noopener noreferrer" className="coc" key={title} href={file} title={name}>
+        <span><img className="alpha-logo" width="32" height="32" alt="" src="https://www.alphaexplora.com/assets/alpha-logo-white-D15IaKOq.png"/></span>
+        <div><b>{name}</b><small>{issuer}</small></div>&#8599;
+      </a>
       return <button key={title} title={name} onClick={()=>select(i)}>
         <span>{box&&<svg viewBox={box} aria-hidden><image href={file} width="540" height="540" preserveAspectRatio="xMinYMin meet"/></svg>}</span>
         <div><b>{name}</b><small>{issuer}</small></div>↗
@@ -35,7 +40,7 @@ const badges=[
 ]
 export function Badges(){
   return <div className="badges">{badges.map(([name,slug,id])=>
-    <a key={slug} title={name} href={'https://github.com/matty-kun?achievement='+slug+'&tab=achievements'}>
+    <a target="_blank" rel="noopener noreferrer" key={slug} title={name} href={'https://github.com/matty-kun?achievement='+slug+'&tab=achievements'}>
       <img width="56" height="56" alt="" src={'https://github.githubassets.com/assets/'+slug+'-'+id+'.png'}/>
       <span>{name}</span>
     </a>)}</div>
@@ -135,16 +140,16 @@ export function Signature({data,home}:{data:Resume,home:boolean}){
     <cite>1 Corinthians 16:14 &middot; KJV</cite>
     <p>Made with &lt;3 and lots of coffee. ☕</p>
     <div>{home&&<a href="#Visitors">{visitors} visitors &middot; {period}</a>}
-      <span>{data.socials?.map(s=><a key={s.platform} aria-label={s.platform} href={s.link}>{getSocialIcon(s.platform)}</a>)}</span>
+      <span>{data.socials?.map(s=><a target="_blank" rel="noopener noreferrer" key={s.platform} aria-label={s.platform} href={s.link}>{getSocialIcon(s.platform)}</a>)}</span>
       <a href={'mailto:'+data.email}>Email me ↗</a>
     </div>
-    <div><a href="https://cal.com/matthewvargas">Schedule a call ↗</a></div>
+    <div><a target="_blank" rel="noopener noreferrer" href="https://cal.com/matthewvargas">Schedule a call ↗</a></div>
     <div className="credits">
       <span>Inspired by
-        <a href="https://akoder.xyz"><img src="https://akoder.xyz/favicon.svg" alt=""/>Akoder</a>
-        <a href="https://www.sumandey.in/"><img src="https://www.sumandey.in/favicon.svg?v=2" alt=""/>Suman Dey</a>
+        <a target="_blank" rel="noopener noreferrer" href="https://akoder.xyz"><img src="https://akoder.xyz/favicon.svg" alt=""/>Akoder</a>
+        <a target="_blank" rel="noopener noreferrer" href="https://www.sumandey.in/"><img src="https://www.sumandey.in/favicon.svg?v=2" alt=""/>Suman Dey</a>
       </span>
-      <a href="https://github.com/matty-kun/Portfolio">{getSocialIcon('GitHub')} Source</a>
+      <a target="_blank" rel="noopener noreferrer" href="https://github.com/matty-kun/Portfolio">{getSocialIcon('GitHub')} Source</a>
     </div>
     <time dateTime="2026-12-26">Last updated Dec 26, 2026</time>
     <Globe/>

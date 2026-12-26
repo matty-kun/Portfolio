@@ -30,16 +30,17 @@ export function HomePage({resumeData:data,onNavigate,onSelectCert}:Props){
       <h2>Experience</h2>
       <div className="inset">
         <div className="org">
-          <a href="https://www.alphaexplora.com/"><img className="alpha-logo" src="https://www.alphaexplora.com/assets/alpha-logo-white-D15IaKOq.png" alt="Alphaexplora" width="40" height="40"/></a>
-          <div><a href="https://www.alphaexplora.com/">Alphaexplora Information Technology Services</a>
-            <strong>Intern</strong>
+          <a target="_blank" rel="noopener noreferrer" href="https://www.alphaexplora.com/"><img className="alpha-logo" src="https://www.alphaexplora.com/assets/alpha-logo-white-D15IaKOq.png" alt="Alphaexplora" width="40" height="40"/></a>
+          <div><a target="_blank" rel="noopener noreferrer" href="/certs/VARGAS_COC.pdf" title="View certificate of completion (PDF)">Alphaexplora Inc. &#8599;</a>
+            <strong>Back-end Developer Intern</strong>
+            <time dateTime="2026-12-03">300 hours &middot; Completed December 3, 2026</time>
           </div>
         </div>
         <ul>
           <li>Migrated the human resources information system (HRIS) from a monolithic backend to microservices.</li>
-          <li>Worked with the team on event management, ticketing, and church management systems. Participated in daily standups.</li>
-          <li>Mapped service call flows and created entity-relationship diagrams (ERDs) for ticketing and booking.</li>
-          <li>Reviewed backend logic, helped test services, and contributed to proxy work.</li>
+          <li>Collaborated on an event management and ticketing system and a church management system. Joined daily team standups.</li>
+          <li>Mapped service call flows and created entity-relationship diagrams (ERDs).</li>
+          <li>Reviewed backend logic and helped test services.</li>
         </ul>
         <Tags items={['Angular','Node.js','Express','Supabase','Database design','Microservices']}/>
       </div>
@@ -59,13 +60,13 @@ export function HomePage({resumeData:data,onNavigate,onSelectCert}:Props){
         <div className="org"><img src="/ndmc.jpg" alt="NDMC seal" width="40" height="40" className="seal"/>
         <div><strong>{school?.company}</strong>{school?.role}<time>{school?.year} · Midsayap, Philippines</time></div></div>
         <h3>Relevant coursework</h3>
-        <Tags items={['Computer Architecture and Organization','Automata','Networking 2','Advanced Database Lab','Systems Integration','Graphics and Visualization','Advanced Statistics']}/>
+        <Tags items={['Computer Architecture and Organization','Automata','Software Engineering','Advanced Database Lab','Systems Integration','Graphics and Visualization','Advanced Statistics']}/>
       </div>
     </section>
     <section id="Socials">
       <MarginNote section="Socials"/>
       <h2>Socials</h2>
-      <div className="networks">{socials.map(s=><a key={s.platform} href={s.link}>
+      <div className="networks">{socials.map(s=><a key={s.platform} href={s.link} target={s.platform==="Email"?undefined:"_blank"} rel="noopener noreferrer">
         <i>{s.platform==='Calendar'?'▦':s.platform==='Email'?'✉':getSocialIcon(s.platform)}</i>
         <div><strong>{s.platform}</strong><code>{s.platform==='Email'?data.email:'@'+s.link.split('/').filter(Boolean).at(-1)?.replace(/^@/,'')}</code></div>
       </a>)}</div>

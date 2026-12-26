@@ -1,4 +1,4 @@
-import {playTap} from '../utils/playTap'
+import {playTap,playSwitch} from '../utils/playTap'
 import { useEffect, useRef, useState } from 'react'
 import {Source} from './GithubActivity'
 
@@ -65,12 +65,14 @@ export function Masthead({ theme,toggleTheme,home }: {
   return <>
     <Wave/>
     <nav className="bar" onClick={e=>{if((e.target as Element).closest("a,button")) playTap()}} aria-label="Site navigation">
-      <a href={home?'#Top':'/'} aria-label="Home" className="monogram"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 21V3h5v3h3v3h2v3h2V9h2V6h3V3h5v18h-5V11h-2v3h-2v3h-4v-3H8v-3H6v10Z"/></svg></a>
+      <a href={home?'#Top':'/'} aria-label="Home" className="monogram"><img src="/m.svg?v=2" width="30" height="30" alt=""/></a>
       {home ? <div className="shortcuts">{[['Work','\u{1F4BC}'],['Certificates','\u{1F3C5}'],['Contact','\u{1F4AC}']].map(([label,icon])=>
         <a key={label} href={'#'+label} aria-label={label}><span>{label}</span><i aria-hidden="true">{icon}</i></a>)}</div> : <a href="/" aria-label="Back home">&larr;</a>}
       {home && <button onClick={open} aria-label="Open command palette"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>}
       <Source/>
       <button onClick={event=>{
+        event.stopPropagation()
+        playSwitch(theme==="dark")
         const rect=event.currentTarget.getBoundingClientRect()
         const style=document.documentElement.style
         style.setProperty('--theme-x',rect.left+rect.width/2+'px')
