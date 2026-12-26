@@ -1466,6 +1466,8 @@ html, body {cursor:auto}
 .signature p {margin-top:24px}
 .signature>div {margin-top:12px}
 .signature div>a,.signature div>span {font:12px var(--font-main);background:#29292b;color:#d0d0d3;gap:8px}
+.signature a.visitor-pill {gap:4px}
+.signature .visitor-num {color:#579aff;font-weight:600;font-family:var(--mono)}
 .signature .credits a {align-items:center;gap:5px}
 .credits img {width:17px;height:17px;object-fit:contain}
 .signature time {margin-top:26px}

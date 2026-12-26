@@ -190,7 +190,7 @@ export function Signature({data,home}:{data:Resume,home:boolean}){
     <blockquote>&ldquo;Let all your things be done with charity.&rdquo;</blockquote>
     <cite>1 Corinthians 16:14 &middot; KJV</cite>
     <p>Made with &lt;3 and lots of coffee. ☕</p>
-    <div>{home&&<a href="#Visitors">You are the #{allTimeVisitors.toLocaleString()} visitor</a>}
+    <div>{home&&<a href="#Visitors" className="visitor-pill">You are the <b className="visitor-num">#{allTimeVisitors.toLocaleString()}</b> visitor</a>}
       <span>{data.socials?.map(s=><a target="_blank" rel="noopener noreferrer" key={s.platform} aria-label={s.platform} href={s.link}>{getSocialIcon(s.platform)}</a>)}</span>
       <a href={'mailto:'+data.email}>Email me ↗</a>
     </div>
