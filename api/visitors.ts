@@ -16,6 +16,7 @@ interface VisitorsPayload {
   caption: string;
   footnote: string;
   visitors: number;
+  allTimeVisitors: number;
   views: number;
   daily: DailyPoint[];
 }
@@ -26,6 +27,7 @@ const FALLBACK: VisitorsPayload = {
   caption: 'Snapshot · Dec 19 to Dec 26, 2026 PHT',
   footnote: 'Rolling 7-day Vercel Analytics window.',
   visitors: 27,
+  allTimeVisitors: 152,
   views: 140,
   daily: [0, 0, 1, 9, 3, 1, 0, 13].map((count, i) => ({
     date: `Dec ${19 + i}`,
@@ -94,14 +96,20 @@ export async function GET() {
     aggParams.append('by', 'day');
     aggParams.set('limit', '10');
 
+    const allTimeParams = new URLSearchParams({
+      projectId: PROJECT_ID,
+      teamId: TEAM_ID,
+    });
+
     const headers = {
       Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json',
     };
 
-    const [aggRes, countRes] = await Promise.all([
+    const [aggRes, countRes, allTimeRes] = await Promise.all([
       fetch(`https://api.vercel.com/v1/query/web-analytics/visits/aggregate?${aggParams}`, { headers }),
       fetch(`https://api.vercel.com/v1/query/web-analytics/visits/count?${baseParams}`, { headers }),
+      fetch(`https://api.vercel.com/v1/query/web-analytics/visits/count?${allTimeParams}`, { headers }),
     ]);
 
     if (!aggRes.ok) {
@@ -113,6 +121,9 @@ export async function GET() {
     };
     const countJson = countRes.ok
       ? ((await countRes.json()) as { data?: { visitors?: number; pageviews?: number } })
+      : null;
+    const allTimeJson = allTimeRes.ok
+      ? ((await allTimeRes.json()) as { data?: { visitors?: number } })
       : null;
 
     const byDay = new Map<string, { visitors: number; pageviews: number }>();
@@ -145,6 +156,10 @@ export async function GET() {
 
     const visitors =
       typeof countJson?.data?.visitors === 'number' ? countJson.data.visitors : sumVisitors;
+    const allTimeVisitors =
+      typeof allTimeJson?.data?.visitors === 'number'
+        ? allTimeJson.data.visitors
+        : Math.max(FALLBACK.allTimeVisitors, visitors);
     const views =
       typeof countJson?.data?.pageviews === 'number' ? countJson.data.pageviews : sumViews;
 
@@ -158,6 +173,7 @@ export async function GET() {
         caption: formatPhtNow(now),
         footnote: `${firstDay} and ${lastDay} include partial day activity · Live via Vercel Analytics.`,
         visitors,
+        allTimeVisitors,
         views,
         daily,
       },

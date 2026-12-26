@@ -110,6 +110,7 @@ interface VisitorsData{
   caption:string
   footnote:string
   visitors:number
+  allTimeVisitors:number
   views:number
   daily:DailyPoint[]
 }
@@ -120,6 +121,7 @@ const fallbackVisitors:VisitorsData={
   caption:'Snapshot · Dec 19 to Dec 26, 2026 PHT',
   footnote:'Rolling 7-day Vercel Analytics window.',
   visitors:27,
+  allTimeVisitors:152,
   views:140,
   daily:[0,0,1,9,3,1,0,13].map((count,i)=>({
     date:'Dec '+(19+i), day:String(19+i), year:2026, count
@@ -134,7 +136,7 @@ function fetchVisitors():Promise<VisitorsData>{
   if(!visitorsRequest){
     visitorsRequest=fetch('/api/visitors')
       .then(r=>r.ok?r.json() as Promise<VisitorsData>:fallbackVisitors)
-      .then(d=>Array.isArray(d?.daily)&&d.daily.length?d:fallbackVisitors)
+      .then(d=>Array.isArray(d?.daily)&&d.daily.length?{...fallbackVisitors,...d}:fallbackVisitors)
       .catch(()=>fallbackVisitors)
       .then(d=>{cachedVisitors=d;return d})
   }
@@ -183,12 +185,12 @@ export function Visitors(){
 }
 
 export function Signature({data,home}:{data:Resume,home:boolean}){
-  const {visitors,period}=useVisitors()
+  const {allTimeVisitors}=useVisitors()
   return <footer className="signature">
     <blockquote>&ldquo;Let all your things be done with charity.&rdquo;</blockquote>
     <cite>1 Corinthians 16:14 &middot; KJV</cite>
     <p>Made with &lt;3 and lots of coffee. ☕</p>
-    <div>{home&&<a href="#Visitors">{visitors} visitors &middot; {period}</a>}
+    <div>{home&&<a href="#Visitors">You are the #{allTimeVisitors.toLocaleString()} visitor</a>}
       <span>{data.socials?.map(s=><a target="_blank" rel="noopener noreferrer" key={s.platform} aria-label={s.platform} href={s.link}>{getSocialIcon(s.platform)}</a>)}</span>
       <a href={'mailto:'+data.email}>Email me ↗</a>
     </div>
