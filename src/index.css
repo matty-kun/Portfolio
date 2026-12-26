@@ -1266,7 +1266,7 @@ main.resume-container {
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 
 .bar {background:color-mix(in srgb,var(--bg-primary) 42%,transparent);backdrop-filter:blur(18px) saturate(145%)}
-.bar .monogram img {display:block;filter:drop-shadow(0 1px 2px #12467866)}
+.bar .monogram img {display:block;filter:drop-shadow(0 0 1px #060e1c) drop-shadow(0 0 2px #060e1c) drop-shadow(0 1px 3px #060e1c)}
 .bar .source {width:auto;min-width:39px;display:flex;justify-content:center;gap:6px;padding:0 10px;font:11px var(--mono)}
 .sticker {width:1.2em;height:1.2em;vertical-align:middle;display:inline-block;filter:drop-shadow(0 1px 2px #0005)}
 .identity .peace {width:21px;height:21px}
@@ -1340,7 +1340,7 @@ main.resume-container {
 
 /* Floating navigation */
 nav.bar {padding:0 6px;background:none;border:none;box-shadow:none;backdrop-filter:none}
-nav.bar a.monogram {mask:none;background:transparent;border:0;box-shadow:none;border-radius:0;width:46px;height:46px;flex:none}
+nav.bar a.monogram {margin-right:clamp(4px,1vw,10px);mask:none;background:transparent;border:0;box-shadow:none;border-radius:0;width:46px;height:46px;flex:none}
 .shortcuts {display:flex;margin-right:auto;gap:6px}
 .bar .shortcuts a:nth-child(n) {display:flex;width:auto;color:#eee;font:500 13px var(--font-main);gap:2px;background:none;box-shadow:none;border:0}
 .shortcuts :is(span,i),.signature div>a,.signature div>span {
