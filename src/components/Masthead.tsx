@@ -12,11 +12,18 @@ function Wave() {
     if (!ctx) return
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
     let frame = 0, last = -100
+    const bar=canvas.nextElementSibling as HTMLElement
+    const mark=bar.querySelector<HTMLElement>('.monogram')!
     function draw(ms:number) {
       if (!motion.matches) frame = requestAnimationFrame(draw)
       if (ms-last < 60 || document.hidden) return
       last = ms
       const t = ms / 2200
+      const bounds=canvas.getBoundingClientRect()
+      const logo=mark.getBoundingClientRect()
+      const cx=logo.left+logo.width/2-bounds.left
+      const cy=logo.top+logo.height/2-bounds.top
+      const radius=Math.min(32,logo.width*.5+10)
       ctx!.clearRect(0,0,768,160)
       for (let x=0;x<256;x++) {
         const u=x/256
@@ -24,6 +31,17 @@ function Wave() {
         for(let y=0;y<53;y++) {
           const d=edge-y+2*Math.sin(y*.48+x*.3+t)
           const noise=Math.sin(133*x+37*y)*.5+.5
+          // Carve out the wave itself, with a sparse fringe of checker cells.
+          const dx=(x+.5)*bounds.width/256-cx
+          const dy=(y+.5)*3*bounds.height/160-cy
+          if(Math.abs(dx)<radius+9 && Math.abs(dy)<radius+9){
+            const distance=Math.hypot(dx,dy)
+            if(distance<radius+9*noise){
+              ctx!.fillStyle='#090a0d'
+              ctx!.fillRect(x*3,y*3,3,3)
+              continue
+            }
+          }
           const pattern=(x+y)%2
           if(d < -noise*5 || (pattern && d < 10+noise*17) || (!pattern && d<1 && noise<.5)) continue
           const gold=(d<1 && noise>.55) || (Math.abs(u-.68)<.09 && d<6 && noise>.36)
@@ -34,8 +52,11 @@ function Wave() {
     }
     function restart(){cancelAnimationFrame(frame);last=-100;draw(0)}
     restart()
+    const observer=new ResizeObserver(restart)
+    observer.observe(canvas)
+    if(motion.matches) window.addEventListener('scroll',restart,{passive:true})
     motion.addEventListener('change',restart)
-    return ()=>{cancelAnimationFrame(frame);motion.removeEventListener('change',restart)}
+    return ()=>{observer.disconnect();window.removeEventListener("scroll",restart);cancelAnimationFrame(frame);motion.removeEventListener('change',restart)}
   },[])
   return <canvas id="Top" ref={ref} width="768" height="160" aria-hidden="true"/>
 }
