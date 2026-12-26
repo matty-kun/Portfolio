@@ -5,6 +5,20 @@ import {Source} from './GithubActivity'
 
 const sections = ['Top','Experience','Work','Education','Socials','Stack','Contact','Activity','Certificates','Bookshelf','Visitors']
 
+const sectionIcons: Record<string,string> = {
+  Top:'M3 11l9-8 9 8v10h-6v-7H9v7H3z',
+  Experience:'M3 7h18v13H3z M8 7V4h8v3 M3 12h18 M12 11v3',
+  Work:'M2 6h8l2 3h10l-2 11H4z',
+  Education:'M2 9l10-5 10 5-10 5z M6 11v6q6 5 12 0v-6 M22 9v8',
+  Socials:'M8 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M22 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M22 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M8 11l8-5 M8 13l8 5',
+  Stack:'M2 8l10-5 10 5-10 5z M2 12l10 5 10-5 M2 16l10 5 10-5',
+  Contact:'M2 5h20v14H2z M2 6l10 8 10-8',
+  Activity:'M2 12h5l3-9 4 18 3-9h5',
+  Certificates:'M18 9a6 6 0 1 1-12 0 6 6 0 1 1 12 0 M8 14l-1 8 5-3 5 3-1-8',
+  Bookshelf:'M3 4h4v16H3z M7 6h4v14H7z M13 6l4-1 5 14-4 1z',
+  Visitors:'M15 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M3 21a8 6 0 0 1 16 0 M18 4q6 4 0 7 M19 15q3 1 3 5'
+}
+
 function Wave({theme}:{theme:string}) {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
@@ -109,7 +123,11 @@ export function Masthead({ theme,toggleTheme,home }: {
       <dialog className="jump" ref={dialog} aria-label="Navigate">
         <button onClick={()=>dialog.current?.close()} aria-label="Close">×</button>
         <input autoFocus aria-label="Find section" placeholder="Search sections..." value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&links.length){dialog.current?.close();location.hash=links[0]}}}/>
-        {links.map(s=><a key={s} href={'#'+s} onClick={()=>dialog.current?.close()}>{s}</a>)}
+        {links.map(s=><a key={s} href={'#'+s} onClick={()=>dialog.current?.close()} style={{display:'flex',alignItems:'center',gap:12}}>
+          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" opacity=".78">
+            <path d={sectionIcons[s]}/>
+          </svg>{s}
+        </a>)}
         {!links.length&&<p>No matches</p>}
       </dialog>
     </>}
