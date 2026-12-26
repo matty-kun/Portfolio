@@ -143,13 +143,9 @@ function snowfall(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, movi
 export function Snow({theme}:{theme:string}) {
   const ref = useRef<HTMLCanvasElement>(null)
   const [motion] = useState(()=>matchMedia('(prefers-reduced-motion: reduce)'))
-  const [moving,setMoving] = useState(()=>{
-    const saved = localStorage.getItem('snow-motion')
-    return saved === null ? !motion.matches : saved === 'on'
-  })
+  const [moving,setMoving] = useState(!motion.matches)
   useEffect(()=>{
     function followSystem() {
-      localStorage.removeItem('snow-motion')
       setMoving(!motion.matches)
     }
     motion.addEventListener('change',followSystem)
@@ -160,16 +156,5 @@ export function Snow({theme}:{theme:string}) {
     const ctx = canvas?.getContext('2d')
     if (canvas && ctx) return snowfall(canvas,ctx,moving)
   },[moving,theme])
-  const label = moving ? 'Pause snowfall' : 'Start snowfall'
-  return <>
-    <button type="button" title={label} aria-label={label} onClick={()=>{
-      localStorage.setItem('snow-motion',moving?'off':'on')
-      setMoving(!moving)
-    }}>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={moving?'#9edaff':'currentColor'} strokeWidth="1.7" strokeLinecap="round">
-        {[0,60,120].map(angle=><path key={angle} transform={'rotate('+angle+' 12 12)'} d="M12 2v20M9 4l3 3 3-3M9 20l3-3 3 3"/>)}
-      </svg>
-    </button>
-    {createPortal(<canvas ref={ref} aria-hidden="true" style={{position:'fixed', inset:0, width:'100%', height:'100%', pointerEvents:'none', zIndex:46}}/>, document.body)}
-  </>
+  return createPortal(<canvas ref={ref} aria-hidden="true" style={{position:'fixed', inset:0, width:'100%', height:'100%', pointerEvents:'none', zIndex:46}}/>, document.body)
 }
