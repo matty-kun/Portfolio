@@ -67,6 +67,7 @@ export function MarginNote({section}:{section:keyof typeof notes}){
 const books=[
   ['Atomic Habits','James Clear','0735211299','#f7f4ea','#a5754c',250,36],
   ['Shoe Dog','Phil Knight','1501135910','#100f10','#e8ae69',260,38],
+  ['The Minimalist Entrepreneur','Sahil Lavingia','0593192397','#f7efe3','#282222',257,36],
   ['Never Split the Difference','Chris Voss with Tahl Raz','0062407805','#ffcf20','#131313',269,40],
   ['Rich Dad Poor Dad','Robert T. Kiyosaki','1612680194','#573578','#ffda50',246,38],
   ['The 80/20 Principle','Richard Koch','0385491743','#06777d','#ffdc60',261,36],
