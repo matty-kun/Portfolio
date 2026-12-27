@@ -196,7 +196,92 @@ function snowfall(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, redu
   }
 }
 
+// Manila is UTC+8 year-round.
+function seasonAt(now:number) {
+  const local = new Date(now + 8*3600000)
+  const month = local.getUTCMonth()+1
+  if (month===12) return local.getUTCDate()<30 ? 'snow' : 'fireworks'
+  return month===1 ? 'fireworks' : 'off'
+}
+
+function fireworks(canvas:HTMLCanvasElement,ctx:CanvasRenderingContext2D,dark:boolean) {
+  const colors=dark?['#ffd478','#9fdcff','#ff9fba','#bcadff']:['#bf6a07','#236dba','#ce4160','#7651bf']
+  const sparks:(Particle & {color:string})[]=[]
+  let frame=0,last=performance.now(),next=0
+  function resize(){
+    const scale=Math.min(2,devicePixelRatio)
+    canvas.width=innerWidth*scale
+    canvas.height=innerHeight*scale
+    ctx.setTransform(scale,0,0,scale,0,0)
+    sparks.length=0
+  }
+  function burst(x:number,y:number){
+    if(sparks.length>=180)return
+    const color=colors[Math.floor(Math.random()*colors.length)]
+    for(let i=0;i<60;i++){
+      const angle=i*Math.PI/30
+      const speed=(i%2?92:53)*(0.8+Math.random()*.4)
+      sparks.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-22,
+        radius:1+Math.random(),life:1+Math.random()*.55,color:i%5?color:colors[0]})
+    }
+  }
+  function tap(e:PointerEvent){burst(e.clientX,e.clientY)}
+  function draw(now:number){
+    frame=requestAnimationFrame(draw)
+    if(now-last<24)return
+    const dt=Math.min(.06,(now-last)/1000)
+    last=now
+    if(now>=next){
+      const edge=.12+Math.random()*.12
+      burst(innerWidth*(Math.random()<.5?edge:1-edge),innerHeight*(.16+Math.random()*.36))
+      next=now+2200+Math.random()*1100
+    }
+    ctx.clearRect(0,0,innerWidth,innerHeight)
+    for(let i=sparks.length-1;i>=0;i--){
+      const s=sparks[i]
+      s.life-=dt
+      if(s.life<=0){sparks.splice(i,1);continue}
+      s.x+=s.vx*dt
+      s.y+=s.vy*dt
+      s.vy+=62*dt
+      ctx.globalAlpha=Math.min(.85,s.life)
+      ctx.strokeStyle=s.color
+      ctx.lineWidth=s.radius
+      ctx.beginPath()
+      ctx.moveTo(s.x,s.y)
+      ctx.lineTo(s.x-s.vx*.085*s.life,s.y-s.vy*.085*s.life)
+      ctx.stroke()
+    }
+  }
+  resize()
+  frame=requestAnimationFrame(draw)
+  window.addEventListener('resize',resize)
+  window.addEventListener('pointerdown',tap,{passive:true})
+  return ()=>{
+    cancelAnimationFrame(frame)
+    window.removeEventListener('resize',resize)
+    window.removeEventListener('pointerdown',tap)
+    ctx.clearRect(0,0,innerWidth,innerHeight)
+  }
+}
+
 export function Snow({theme}:{theme:string}) {
+  const [season,setSeason]=useState(()=>seasonAt(Date.now()))
+  useEffect(()=>{
+    let timer:number
+    function sync(){
+      clearTimeout(timer)
+      const now=Date.now()
+      setSeason(seasonAt(now))
+      timer=window.setTimeout(sync,86400000-(now+8*3600000)%86400000)
+    }
+    sync()
+    document.addEventListener('visibilitychange',sync)
+    return ()=>{
+      clearTimeout(timer)
+      document.removeEventListener('visibilitychange',sync)
+    }
+  },[])
   const ref = useRef<HTMLCanvasElement>(null)
   const [motion] = useState(()=>matchMedia('(prefers-reduced-motion: reduce)'))
   const [reduced,setReduced] = useState(motion.matches)
@@ -210,7 +295,10 @@ export function Snow({theme}:{theme:string}) {
   useEffect(()=>{
     const canvas = ref.current
     const ctx = canvas?.getContext('2d')
-    if (canvas && ctx) return snowfall(canvas,ctx,reduced)
-  },[reduced,theme])
+    if (!canvas || !ctx) return
+    if (season==='snow') return snowfall(canvas,ctx,reduced)
+    if (season==='fireworks' && !reduced) return fireworks(canvas,ctx,theme==='dark')
+  },[season,reduced,theme])
+  if (season==='off' || (season==='fireworks' && reduced)) return null
   return createPortal(<canvas ref={ref} aria-hidden="true" style={{position:'fixed', inset:0, width:'100%', height:'100%', pointerEvents:'none', zIndex:46}}/>, document.body)
 }
