@@ -1,4 +1,3 @@
-import {useSeason} from './Snow'
 import {useEffect,useState} from 'react'
 import type {Resume} from '../domain/entities/Resume'
 import {getSocialIcon} from '../utils/icons'
@@ -219,58 +218,11 @@ export function Signature({data,home}:{data:Resume,home:boolean}){
       <a target="_blank" rel="noopener noreferrer" href="https://github.com/matty-kun/Portfolio">{getSocialIcon('GitHub')} Source</a>
     </div>
     <time dateTime="2026-12-26">Last updated Dec 26, 2026</time>
-    <SeasonalFooter/>
+    <Globe/>
   </footer>
 }
 
 
-
-function SeasonalFooter(){
-  const season=useSeason()
-  return season==='fireworks'?<City/>:<Globe/>
-}
-
-function City(){
-  const heights=[48,72,56,100,68,112,80,54,74,128,88,60,106,78,56,94,68,82,48]
-  return <div className="earthrise" aria-hidden="true" style={{maskImage:'none'}}>
-    <svg viewBox="0 0 760 208" shapeRendering="crispEdges">
-      <defs>
-        <linearGradient id="dusk" x2="0" y2="1">
-          <stop stopColor="#4562cb" stopOpacity="0"/>
-          <stop offset=".68" stopColor="#4261ae" stopOpacity=".55"/>
-          <stop offset="1" stopColor="#ffa16b"/>
-        </linearGradient>
-        <pattern id="windows" width="24" height="32" patternUnits="userSpaceOnUse">
-          <path fill="#486294" d="M0 0h4v4H0zM8 8h4v4H8zM16 24h4v4h-4zM0 16h4v4H0z"/>
-          <path fill="#ffca80" d="M16 0h4v4h-4zM0 8h4v4H0zM8 24h4v4H8z"/>
-          <path fill="#96dafa" d="M8 0h4v4H8zM16 16h4v4h-4z"/>
-        </pattern>
-      </defs>
-      <rect width="760" height="184" fill="url(#dusk)"/>
-      {Array.from({length:48},(_,i)=><rect key={i} x={(i*137)%756} y={12+(i*i*13+i)%80}
-        width={i%4?2:3} height={i%4?2:3} fill={i%3?'#86b8ee':'#ffbd67'}/>)}
-      <path fill="#ffe2a0" d="M594 26a21 21 0 1 0 24 30 22 22 0 0 1-24-30"/>
-      {Array.from({length:38},(_,i)=>{
-        const h=44+(i*47)%62
-        return <rect key={i} x={20*i} y={182-h} width="20" height={h} fill="#344f82"/>
-      })}
-      {heights.map((h,i)=><g key={i} transform={'translate('+i*40+' '+(182-h)+')'}>
-        {h>=94&&<>
-          <rect x="17" y="-24" width="2" height="20" fill="#678eca"/>
-          <rect x="16" y="-26" width="4" height="4" fill="#ff8666"/>
-          <path fill="#203659" d="M6 0v-6h6v-6h12v6h6v6Z"/>
-        </>}
-        <rect width="40" height={h} fill={i%2?'#172747':'#10203c'}/>
-        <rect width="36" height="2" fill="#7196cf"/>
-        <rect x="4" y="6" width="28" height={h-8} fill="url(#windows)"/>
-        <rect x="34" width="6" height={h} fill="#09142b"/>
-      </g>)}
-      <rect y="182" width="760" height="26" fill="#0a152c"/>
-      {Array.from({length:116},(_,i)=><rect key={i} x={(i*83)%740} y={184+(i*7)%23}
-        width={4+i%14} height="2" fill={i%4?'#659bdd':'#ffd188'} opacity={.8-(i*7)%23/32}/>)}
-    </svg>
-  </div>
-}
 
 function Globe(){
   return <div className="earthrise" aria-hidden="true">
