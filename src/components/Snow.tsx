@@ -199,6 +199,8 @@ function snowfall(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, redu
 // Manila is UTC+8 year-round.
 function seasonAt(now:number) {
   const local = new Date(now + 8*3600000)
+  // Temporary live preview before the regular December 30 launch.
+  if (local.getUTCFullYear()===2026 && local.getUTCMonth()===11 && local.getUTCDate()>=27) return 'fireworks'
   const month = local.getUTCMonth()+1
   if (month===12) return local.getUTCDate()<30 ? 'snow' : 'fireworks'
   return month===1 ? 'fireworks' : 'off'
