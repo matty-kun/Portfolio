@@ -209,20 +209,24 @@ function seasonAt(now:number) {
 function fireworks(canvas:HTMLCanvasElement,ctx:CanvasRenderingContext2D,dark:boolean) {
   const colors=dark?['#ffd478','#9fdcff','#ff9fba','#bcadff']:['#bf6a07','#236dba','#ce4160','#7651bf']
   const sparks:(Particle & {color:string})[]=[]
-  let frame=0,last=performance.now(),next=0
+  const rockets:{startX:number,x:number,y:number,elapsed:number,duration:number}[]=[]
+  const levels=[.19,.48,.76,.34,.62]
+  let frame=0,last=performance.now(),next=0,sequence=0
   function resize(){
     const scale=Math.min(2,devicePixelRatio)
     canvas.width=innerWidth*scale
     canvas.height=innerHeight*scale
     ctx.setTransform(scale,0,0,scale,0,0)
     sparks.length=0
+    rockets.length=0
+    next=0
   }
   function burst(x:number,y:number){
-    if(sparks.length>=180)return
+    if(sparks.length>=300)sparks.splice(0,60)
     const color=colors[Math.floor(Math.random()*colors.length)]
     for(let i=0;i<60;i++){
       const angle=i*Math.PI/30
-      const speed=(i%2?92:53)*(0.8+Math.random()*.4)
+      const speed=(i%2?128:74)*(0.8+Math.random()*.4)
       sparks.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-22,
         radius:1+Math.random(),life:1+Math.random()*.55,color:i%5?color:colors[0]})
     }
@@ -234,11 +238,35 @@ function fireworks(canvas:HTMLCanvasElement,ctx:CanvasRenderingContext2D,dark:bo
     const dt=Math.min(.06,(now-last)/1000)
     last=now
     if(now>=next){
-      const edge=.12+Math.random()*.12
-      burst(innerWidth*(Math.random()<.5?edge:1-edge),innerHeight*(.16+Math.random()*.36))
-      next=now+2200+Math.random()*1100
+      const edge=.14+Math.random()*.14
+      const x=innerWidth*(sequence%2?edge:1-edge)
+      const y=innerHeight*levels[sequence%levels.length]
+      rockets.push({startX:x+(Math.random()-.5)*innerWidth*.15,x,y,elapsed:0,
+        duration:.52+.72*(1-y/innerHeight)})
+      sequence++
+      next=now+1350+Math.random()*550
     }
     ctx.clearRect(0,0,innerWidth,innerHeight)
+    for(let i=rockets.length-1;i>=0;i--){
+      const r=rockets[i]
+      r.elapsed+=dt
+      const t=Math.min(1,r.elapsed/r.duration)
+      if(t>=1){
+        burst(r.x,r.y)
+        rockets.splice(i,1)
+        continue
+      }
+      // A short, fading trail follows the rocket as it slows near its apex.
+      for(let j=16;j>=0;j--){
+        const u=Math.max(0,t-j*.009)
+        const x=r.startX+(r.x-r.startX)*u
+        const y=r.y+(innerHeight+4-r.y)*(1-u)*(1-u*.72)
+        ctx.globalAlpha=(1-j/17)**2
+        ctx.fillStyle=j===0&&dark?'#fff9d9':colors[0]
+        const size=j===0?4:2
+        ctx.fillRect(x-size/2,y-size/2,size,size)
+      }
+    }
     for(let i=sparks.length-1;i>=0;i--){
       const s=sparks[i]
       s.life-=dt
@@ -267,7 +295,7 @@ function fireworks(canvas:HTMLCanvasElement,ctx:CanvasRenderingContext2D,dark:bo
   }
 }
 
-export function Snow({theme}:{theme:string}) {
+export function useSeason() {
   const [season,setSeason]=useState(()=>seasonAt(Date.now()))
   useEffect(()=>{
     let timer:number
@@ -284,6 +312,11 @@ export function Snow({theme}:{theme:string}) {
       document.removeEventListener('visibilitychange',sync)
     }
   },[])
+  return season
+}
+
+export function Snow({theme}:{theme:string}) {
+  const season=useSeason()
   const ref = useRef<HTMLCanvasElement>(null)
   const [motion] = useState(()=>matchMedia('(prefers-reduced-motion: reduce)'))
   const [prefersReduced,setReduced] = useState(motion.matches)
