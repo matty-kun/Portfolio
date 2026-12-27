@@ -286,7 +286,8 @@ export function Snow({theme}:{theme:string}) {
   },[])
   const ref = useRef<HTMLCanvasElement>(null)
   const [motion] = useState(()=>matchMedia('(prefers-reduced-motion: reduce)'))
-  const [reduced,setReduced] = useState(motion.matches)
+  const [prefersReduced,setReduced] = useState(motion.matches)
+  const reduced = prefersReduced && new URLSearchParams(location.search).get('preview')!=='fireworks'
   useEffect(()=>{
     function followSystem() {
       setReduced(motion.matches)
