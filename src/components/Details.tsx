@@ -13,20 +13,21 @@ const credentials = [
   ['Legacy Responsive Web Design V8','freeCodeCamp','439 297 63 63']
 ]
 
-export function Credentials({items,select}:{items:Resume['extras'],select:(i:number)=>void}){
+export function Credentials({items}:{items:Resume['extras']}){
   const [all,setAll]=useState(false)
   return <section id="Certificates"><MarginNote section="Certificates"/><h2>Certificates</h2>
     <div className="credentials">{items.slice(0,all?items.length:4).map(({link,title},i)=>{
       const [name,issuer,box]=credentials[i]??[title]
-      const file=Array.isArray(link)?link[0]:link
-      if(file?.endsWith('.pdf')) return <a target="_blank" rel="noopener noreferrer" className="coc" key={title} href={file} title={name}>
-        <span><img className="alpha-logo" width="32" height="32" alt="" src="https://www.alphaexplora.com/assets/alpha-logo-white-D15IaKOq.png"/></span>
-        <div><b>{name}</b><small>{issuer}</small></div>&#8599;
-      </a>
-      return <button key={title} title={name} onClick={()=>select(i)}>
-        <span>{box&&<svg viewBox={box} aria-hidden><image href={file} width="540" height="540" preserveAspectRatio="xMinYMin meet"/></svg>}</span>
-        <div><b>{name}</b><small>{issuer}</small></div>↗
-      </button>
+      const files=Array.isArray(link)?link:link?[link]:[]
+      return files.map((file,page)=>{
+        const label=files.length>1?name+' (Page '+(page+1)+')':name
+        return <a target="_blank" rel="noopener noreferrer" className="coc" key={file} href={file} title={label}>
+          <span>{file.endsWith(".pdf") ?
+            <img className="alpha-logo" width="32" height="32" alt="" src="https://www.alphaexplora.com/assets/alpha-logo-white-D15IaKOq.png"/> :
+            box&&<svg viewBox={box} aria-hidden><image href={files[0]} width="540" height="540" preserveAspectRatio="xMinYMin meet"/></svg>}</span>
+          <div><b>{name}</b><small>{files.length>1?"Page "+(page+1)+" / "+files.length+" - ":""}{issuer}</small></div>&#8599;
+        </a>
+      })
     })}</div>
     <button className="more" aria-expanded={all} onClick={()=>setAll(!all)}>{all?'Show fewer ↑':'View all '+items.length+' certifications ↓'}</button>
   </section>

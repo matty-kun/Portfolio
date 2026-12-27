@@ -11,15 +11,14 @@ import { getSocialIcon } from '../utils/icons'
 
 interface Props {
   resumeData: Resume
-  onNavigate: (page:'projects'|'certificates')=>void
-  onSelectCert:(index:number)=>void
+  onNavigate: (page:'projects')=>void
 }
 
 function Tags({items}:{items:string[]}){
   return <div className="tags">{items.map(item=><span key={item}><SkillIcon name={item}/>{item}</span>)}</div>
 }
 
-export function HomePage({resumeData:data,onNavigate,onSelectCert}:Props){
+export function HomePage({resumeData:data,onNavigate}:Props){
   const photos=data.gallery??[]
   const {galleryRef,scrollGallery,paused,togglePause}=useGalleryScroll(photos.length)
   const [hour]=useState(()=>new Date().getHours())
@@ -108,7 +107,7 @@ export function HomePage({resumeData:data,onNavigate,onSelectCert}:Props){
         </div>
       </div>
     </section>
-    <Credentials items={data.extras} select={i=>{onSelectCert(i);onNavigate('certificates')}}/>
+    <Credentials items={data.extras}/>
     <Bookshelf/>
     <Visitors/>
   </div>

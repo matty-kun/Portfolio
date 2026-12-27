@@ -9,7 +9,6 @@ import { useResumeContext } from './context/ResumeContext';
 import { useTheme } from './hooks/useTheme';
 import { useInquiryForm } from './hooks/useInquiryForm';
 import { useAdmin } from './hooks/useAdmin';
-import { CertificatesPage } from './components/CertificatesPage';
 import { ProjectsPage } from './components/ProjectsPage';
 import { HomePage } from './components/HomePage';
 import { AdminPage } from './components/AdminPage';
@@ -19,7 +18,7 @@ import { AdminLoginModal } from './components/modals/AdminLoginModal';
 import './index.css';
 
 // ---------------------------------------------------------------------------
-// View transition helper (shared by navigateTo + selectCertificate)
+// View transition helper
 // ---------------------------------------------------------------------------
 const safeStartViewTransition = (callback: () => void) => {
   if (!document.startViewTransition) { callback(); return; }
@@ -53,10 +52,8 @@ function App() {
 
   const [resumeData, setResumeData] = useState<Resume | null>(null);
   const [loading, setLoading] = useState(true);
-  const [selectedCertIndex, setSelectedCertIndex] = useState(0);
-  const [currentPage, setCurrentPage] = useState<'home' | 'projects' | 'certificates' | 'admin'>(() => {
+  const [currentPage, setCurrentPage] = useState<'home' | 'projects' | 'admin'>(() => {
     if (window.location.pathname.includes('projects')) return 'projects';
-    if (window.location.pathname.includes('certificates')) return 'certificates';
     if (window.location.hash.includes('admin') || window.location.hash.includes('developer')) return 'admin';
     return 'home';
   });
@@ -94,7 +91,6 @@ function App() {
   useEffect(() => {
     const handlePopState = () => {
       if (window.location.pathname.includes('projects')) setCurrentPage('projects');
-      else if (window.location.pathname.includes('certificates')) setCurrentPage('certificates');
       else setCurrentPage('home');
     };
     window.addEventListener('popstate', handlePopState);
@@ -111,7 +107,7 @@ function App() {
   // ---------------------------------------------------------------------------
   // Navigation
   // ---------------------------------------------------------------------------
-  const navigateTo = (page: 'home' | 'projects' | 'certificates') => {
+  const navigateTo = (page: 'home' | 'projects') => {
     const newUrl = page === 'home' ? '/' : `/${page}`;
     safeStartViewTransition(() => {
       flushSync(() => {
@@ -119,10 +115,6 @@ function App() {
         setCurrentPage(page);
       });
     });
-  };
-
-  const selectCertificate = (index: number) => {
-    setSelectedCertIndex(index);
   };
 
   if (loading || !resumeData) return null;
@@ -168,14 +160,7 @@ function App() {
         </header>
 
         {/* Page content */}
-        {currentPage === 'certificates' ? (
-          <CertificatesPage
-            extras={resumeData.extras}
-            selectedIndex={selectedCertIndex}
-            onSelect={selectCertificate}
-            onBack={() => navigateTo('home')}
-          />
-        ) : currentPage === 'projects' ? (
+        {currentPage === 'projects' ? (
           <ProjectsPage
             projects={resumeData.projects}
             onBack={() => navigateTo('home')}
@@ -184,7 +169,6 @@ function App() {
           <HomePage
             resumeData={resumeData}
             onNavigate={navigateTo}
-            onSelectCert={selectCertificate}
           />
         )}
 
