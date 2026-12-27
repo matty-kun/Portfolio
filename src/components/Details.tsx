@@ -112,7 +112,6 @@ interface VisitorsData{
   caption:string
   footnote:string
   visitors:number
-  allTimeVisitors:number
   views:number
   daily:DailyPoint[]
 }
@@ -123,7 +122,6 @@ const fallbackVisitors:VisitorsData={
   caption:'Snapshot · Dec 19 to Dec 26, 2026 PHT',
   footnote:'Rolling 7-day Vercel Analytics window.',
   visitors:27,
-  allTimeVisitors:152,
   views:140,
   daily:[0,0,1,9,3,1,0,13].map((count,i)=>({
     date:'Dec '+(19+i), day:String(19+i), year:2026, count
@@ -134,13 +132,18 @@ let cachedVisitors:VisitorsData|null=null
 let visitorsRequest:Promise<VisitorsData>|null=null
 
 function fetchVisitors():Promise<VisitorsData>{
-  if(cachedVisitors) return Promise.resolve(cachedVisitors)
   if(!visitorsRequest){
-    visitorsRequest=fetch('/api/visitors')
-      .then(r=>r.ok?r.json() as Promise<VisitorsData>:fallbackVisitors)
-      .then(d=>Array.isArray(d?.daily)&&d.daily.length?{...fallbackVisitors,...d}:fallbackVisitors)
+    visitorsRequest=fetch('/api/visitors',{cache:'no-store',signal:AbortSignal.timeout(15000)})
+      .then(async r=>r.ok?await r.json():null)
+      .then(d=>{
+        if(d?.live && Array.isArray(d.daily) && d.daily.length && Number.isFinite(d.visitors)){
+          cachedVisitors=d
+          return d
+        }
+        return fallbackVisitors
+      })
       .catch(()=>fallbackVisitors)
-      .then(d=>{cachedVisitors=d;return d})
+      .finally(()=>{visitorsRequest=null})
   }
   return visitorsRequest
 }
@@ -149,8 +152,18 @@ function useVisitors():VisitorsData{
   const [data,setData]=useState<VisitorsData>(()=>cachedVisitors??fallbackVisitors)
   useEffect(()=>{
     let active=true
-    fetchVisitors().then(d=>{if(active) setData(d)})
-    return ()=>{active=false}
+    function refresh(){
+      if(document.hidden) return
+      fetchVisitors().then(d=>{if(active) setData(d)})
+    }
+    refresh()
+    const timer=window.setInterval(refresh,60000)
+    document.addEventListener('visibilitychange',refresh)
+    return ()=>{
+      active=false
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange',refresh)
+    }
   },[])
   return data
 }
@@ -187,12 +200,12 @@ export function Visitors(){
 }
 
 export function Signature({data,home}:{data:Resume,home:boolean}){
-  const {allTimeVisitors}=useVisitors()
+  const {live,visitors,period}=useVisitors()
   return <footer className="signature">
     <blockquote>&ldquo;Let all your things be done with charity.&rdquo;</blockquote>
     <cite>1 Corinthians 16:14 &middot; KJV</cite>
     <p>Made with &lt;3 and lots of coffee. ☕</p>
-    <div>{home&&<a href="#Visitors" className="visitor-pill">You are the <b className="visitor-num">#{allTimeVisitors.toLocaleString()}</b> visitor</a>}
+    <div>{home&&<a href="#Visitors" className="visitor-pill"><b className="visitor-num">{visitors.toLocaleString()}</b> visitors · {live?"Last 7 days":period}</a>}
       <span>{data.socials?.map(s=><a target="_blank" rel="noopener noreferrer" key={s.platform} aria-label={s.platform} href={s.link}>{getSocialIcon(s.platform)}</a>)}</span>
       <a href={'mailto:'+data.email}>Email me ↗</a>
     </div>

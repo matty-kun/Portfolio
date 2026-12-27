@@ -16,7 +16,6 @@ interface VisitorsPayload {
   caption: string;
   footnote: string;
   visitors: number;
-  allTimeVisitors: number;
   views: number;
   daily: DailyPoint[];
 }
@@ -27,7 +26,6 @@ const FALLBACK: VisitorsPayload = {
   caption: 'Snapshot · Dec 19 to Dec 26, 2026 PHT',
   footnote: 'Rolling 7-day Vercel Analytics window.',
   visitors: 27,
-  allTimeVisitors: 152,
   views: 140,
   daily: [0, 0, 1, 9, 3, 1, 0, 13].map((count, i) => ({
     date: `Dec ${19 + i}`,
@@ -83,36 +81,29 @@ export async function GET() {
     const now = new Date();
     const todayUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
     const startUtc = new Date(todayUtc.getTime() - 7 * 86_400_000);
-    const untilUtc = new Date(todayUtc.getTime() + 86_400_000);
 
     const baseParams = new URLSearchParams({
       projectId: PROJECT_ID,
       teamId: TEAM_ID,
-      since: startUtc.toISOString(),
-      until: untilUtc.toISOString(),
+      since: new Date(now.getTime()-7*86_400_000).toISOString(),
+      until: now.toISOString(),
     });
 
     const aggParams = new URLSearchParams(baseParams);
     aggParams.append('by', 'day');
     aggParams.set('limit', '10');
 
-    const allTimeParams = new URLSearchParams({
-      projectId: PROJECT_ID,
-      teamId: TEAM_ID,
-    });
-
     const headers = {
       Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json',
     };
 
-    const [aggRes, countRes, allTimeRes] = await Promise.all([
+    const [aggRes, countRes] = await Promise.all([
       fetch(`https://api.vercel.com/v1/query/web-analytics/visits/aggregate?${aggParams}`, { headers }),
       fetch(`https://api.vercel.com/v1/query/web-analytics/visits/count?${baseParams}`, { headers }),
-      fetch(`https://api.vercel.com/v1/query/web-analytics/visits/count?${allTimeParams}`, { headers }),
     ]);
 
-    if (!aggRes.ok) {
+    if (!aggRes.ok || !countRes.ok) {
       return jsonResponse(FALLBACK, 60);
     }
 
@@ -122,10 +113,7 @@ export async function GET() {
     const countJson = countRes.ok
       ? ((await countRes.json()) as { data?: { visitors?: number; pageviews?: number } })
       : null;
-    const allTimeJson = allTimeRes.ok
-      ? ((await allTimeRes.json()) as { data?: { visitors?: number } })
-      : null;
-
+    if (!Array.isArray(aggJson.data) || typeof countJson?.data?.visitors !== 'number' || typeof countJson.data.pageviews !== 'number') return jsonResponse(FALLBACK, 60);
     const byDay = new Map<string, { visitors: number; pageviews: number }>();
     for (const row of aggJson.data ?? []) {
       if (!row.timestamp) continue;
@@ -156,10 +144,6 @@ export async function GET() {
 
     const visitors =
       typeof countJson?.data?.visitors === 'number' ? countJson.data.visitors : sumVisitors;
-    const allTimeVisitors =
-      typeof allTimeJson?.data?.visitors === 'number'
-        ? allTimeJson.data.visitors
-        : Math.max(FALLBACK.allTimeVisitors, visitors);
     const views =
       typeof countJson?.data?.pageviews === 'number' ? countJson.data.pageviews : sumViews;
 
@@ -173,11 +157,10 @@ export async function GET() {
         caption: formatPhtNow(now),
         footnote: `${firstDay} and ${lastDay} include partial day activity · Live via Vercel Analytics.`,
         visitors,
-        allTimeVisitors,
         views,
         daily,
       },
-      300
+      60
     );
   } catch {
     return jsonResponse(FALLBACK, 60);
